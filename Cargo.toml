@@ -1,0 +1,8 @@
+[package]
+name = "toko"
+version = "0.0.0"
+edition = "2024"
+description = "A web framework."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
