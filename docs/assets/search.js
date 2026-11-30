@@ -2,10 +2,11 @@
   const overlay = document.getElementById("overlay");
   const overlayInput = document.getElementById("overlay-input");
   const results = document.getElementById("results");
-  const sideSearch = document.getElementById("side-search");
+  const searchBtns = document.querySelectorAll("[data-search]");
   const menu = document.getElementById("menu");
   const side = document.getElementById("side");
   let pages = [];
+  let lockY = 0;
 
   function escapeHtml(s) {
     return String(s)
@@ -56,14 +57,22 @@
   }
 
   function openSearch(prefill = "") {
+    const main = document.querySelector(".main");
+    lockY = main ? main.scrollTop : 0;
+    document.body.classList.add("lock");
     overlay.classList.add("open");
     overlayInput.value = prefill;
     renderResults(prefill);
-    requestAnimationFrame(() => overlayInput.focus());
+    requestAnimationFrame(() => {
+      overlayInput.focus({ preventScroll: true });
+    });
   }
 
   function closeSearch() {
     overlay.classList.remove("open");
+    document.body.classList.remove("lock");
+    const main = document.querySelector(".main");
+    if (main) main.scrollTop = lockY;
   }
 
   fetch("search.json")
@@ -75,9 +84,11 @@
       pages = [];
     });
 
-  sideSearch?.addEventListener("focus", () => {
-    openSearch(sideSearch.value);
-    sideSearch.blur();
+  searchBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openSearch("");
+    });
   });
 
   overlay?.addEventListener("click", (e) => {
@@ -88,8 +99,16 @@
     renderResults(overlayInput.value);
   });
 
-  menu?.addEventListener("click", () => {
+  menu?.addEventListener("click", (e) => {
+    e.preventDefault();
     side?.classList.toggle("open");
+  });
+
+  // Close mobile nav when clicking a link (no scroll jump extras)
+  side?.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", () => {
+      side.classList.remove("open");
+    });
   });
 
   document.addEventListener("keydown", (e) => {
@@ -98,7 +117,10 @@
       e.preventDefault();
       openSearch();
     }
-    if (e.key === "Escape") closeSearch();
+    if (e.key === "Escape") {
+      closeSearch();
+      side?.classList.remove("open");
+    }
     if (!overlay?.classList.contains("open")) return;
 
     const hits = [...results.querySelectorAll(".hit")];
@@ -110,12 +132,14 @@
       idx = Math.min(hits.length - 1, idx + 1);
       hits.forEach((h) => h.classList.remove("active"));
       hits[idx]?.classList.add("active");
+      hits[idx]?.scrollIntoView({ block: "nearest" });
     }
     if (e.key === "ArrowUp") {
       e.preventDefault();
       idx = Math.max(0, idx - 1);
       hits.forEach((h) => h.classList.remove("active"));
       hits[idx]?.classList.add("active");
+      hits[idx]?.scrollIntoView({ block: "nearest" });
     }
     if (e.key === "Enter" && active) {
       e.preventDefault();
