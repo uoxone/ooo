@@ -1,13 +1,15 @@
 [package]
 name = "toko"
 description = "High-performance full-stack web framework in pure Rust (zero external crates)."
-version = "0.0.1"
+version = "0.0.2"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/uoxone/toko"
+documentation = "https://uoxone.github.io/toko/"
 readme = "README.md"
 keywords = ["web", "framework", "http", "yaml"]
 categories = ["web-programming::http-server"]
+exclude = ["docs", "docs/**"]
 
 [dependencies]
 

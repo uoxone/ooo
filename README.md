@@ -4,6 +4,8 @@
 
 **Full-stack web framework for Rust**
 
+**Docs:** [uoxone.github.io/toko](https://uoxone.github.io/toko/)
+
 </div>
 
 ---
