@@ -11,16 +11,18 @@
 ## 🌿 Install the command
 
 ```bash
-cargo install --path .
+cargo install toko
 ```
 
-## 🌿 Link the command
+## 🌿 Link the command with github
 
 ```bash
 git clone https://github.com/uoxone/toko.git
 cd toko
 cargo install --path .
 ```
+
+## 🌿 Remove
 
 ```bash
 cargo uninstall toko

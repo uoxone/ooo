@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introduction · Toko Docs</title>
+  <meta name="description" content="Toko docs — Introduction">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,550;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;560;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="intro">
+  <div class="shell">
+    <aside class="side" id="side">
+      <div class="brand">
+        <a class="mark" href="index.html">Toko</a>
+        <span class="ver">docs</span>
+      </div>
+      <div class="searchwrap">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input id="side-search" type="search" placeholder="Search docs…" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="group">
+        <p class="label">Start</p>
+        <div class="nav">
+          <a href="index.html" data-id="intro" class="active">Introduction</a>
+          <a href="install.html" data-id="install">Install</a>
+          <a href="quickstart.html" data-id="quickstart">Quick start</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Guide</p>
+        <div class="nav">
+          <a href="structure.html" data-id="structure">Project structure</a>
+          <a href="config.html" data-id="config">Configuration</a>
+          <a href="url.html" data-id="url">URLs</a>
+          <a href="view.html" data-id="view">Views</a>
+          <a href="templates.html" data-id="templates">Templates</a>
+          <a href="static.html" data-id="static">Static files</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Tools</p>
+        <div class="nav">
+          <a href="cli.html" data-id="cli">CLI</a>
+          <a href="build.html" data-id="build">Production build</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Quality</p>
+        <div class="nav">
+          <a href="security.html" data-id="security">Security</a>
+          <a href="perf.html" data-id="perf">Performance</a>
+        </div>
+      </div>
+
+      <div class="hint">
+        Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search by title or tags.
+      </div>
+    </aside>
+    <main class="main">
+      <div class="top">
+        <button class="menu" id="menu" type="button">Menu</button>
+        <div class="crumb">Start / Introduction</div>
+        <div class="tags"><span class="tag">intro</span><span class="tag">overview</span><span class="tag">rust</span><span class="tag">framework</span></div>
+      </div>
+      <article class="article">
+
+      <div class="hero">
+        <p class="brand">Toko</p>
+        <p class="lead">Full-stack web framework in pure Rust. Zero crates. YAML config. Ship a binary.</p>
+      </div>
+      <p>Toko gives you a custom HTTP server, router, template engine, static files, and CLI — all from the Rust standard library.</p>
+      <div class="grid">
+        <div class="card"><strong>Fast by design</strong><span>Minimal allocations, cached YAML & templates, concurrent connections.</span></div>
+        <div class="card"><strong>Simple DX</strong><span>Three commands: create, run, build.</span></div>
+        <div class="card"><strong>Zero deps</strong><span>No third-party crates on the server.</span></div>
+        <div class="card"><strong>Honest perf</strong><span>No Bun claims without paired benchmarks.</span></div>
+      </div>
+
+      </article>
+    </main>
+  </div>
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="panel">
+      <div class="bar">
+        <input id="overlay-input" type="search" placeholder="Search pages & tags…" autocomplete="off">
+        <span class="esc">ESC</span>
+      </div>
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+  <script src="assets/search.js"></script>
+</body>
+</html>

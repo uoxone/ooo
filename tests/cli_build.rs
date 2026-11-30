@@ -29,7 +29,7 @@ fn create_and_build_package() {
     let project = workspace.join(&name);
     assert!(project.join("config.yml").is_file());
     assert!(project.join("template/home.html").is_file());
-    assert!(project.join("public/js/app.js").is_file());
+    assert!(project.join("public/css/style.css").is_file());
 
     // Use the test binary as the packaged runtime to avoid a nested release build.
     let status = Command::new(toko_bin())

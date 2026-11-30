@@ -44,9 +44,6 @@ const STYLE_CSS: &str = r#"body {
 }
 "#;
 
-const APP_JS: &str = r#"console.log("Toko ready");
-"#;
-
 /// Create a new project directory with the standard Toko layout.
 pub fn create_project(name: &str) -> Result<PathBuf, Error> {
     validate_project_name(name)?;
@@ -65,15 +62,12 @@ pub fn write_scaffold(root: &Path) -> Result<(), Error> {
     mkdir(root)?;
     mkdir(&root.join("template"))?;
     mkdir(&root.join("public/css"))?;
-    mkdir(&root.join("public/js"))?;
-    mkdir(&root.join("public/images"))?;
 
     write(root.join("config.yml"), CONFIG_YML)?;
     write(root.join("urls.yml"), URLS_YML)?;
     write(root.join("view.yml"), VIEW_YML)?;
     write(root.join("template/home.html"), HOME_HTML)?;
     write(root.join("public/css/style.css"), STYLE_CSS)?;
-    write(root.join("public/js/app.js"), APP_JS)?;
     Ok(())
 }
 
@@ -110,8 +104,6 @@ mod tests {
         assert!(base.join("view.yml").is_file());
         assert!(base.join("template/home.html").is_file());
         assert!(base.join("public/css/style.css").is_file());
-        assert!(base.join("public/js/app.js").is_file());
-        assert!(base.join("public/images").is_dir());
 
         let cfg = crate::Config::load(&base).unwrap();
         assert_eq!(cfg.server.port, 8000);
