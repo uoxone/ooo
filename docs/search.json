@@ -4,7 +4,12 @@
       "id": "intro",
       "title": "Introduction",
       "href": "index.html",
-      "tags": ["intro", "overview", "rust", "framework"],
+      "tags": [
+        "intro",
+        "overview",
+        "rust",
+        "framework"
+      ],
       "summary": "Toko is a full-stack web framework in pure Rust with zero external crates.",
       "section": "Start"
     },
@@ -12,7 +17,12 @@
       "id": "install",
       "title": "Install",
       "href": "install.html",
-      "tags": ["install", "cargo", "cli", "setup"],
+      "tags": [
+        "install",
+        "cargo",
+        "cli",
+        "setup"
+      ],
       "summary": "Install the Toko CLI with cargo and verify the version.",
       "section": "Start"
     },
@@ -20,7 +30,12 @@
       "id": "quickstart",
       "title": "Quick start",
       "href": "quickstart.html",
-      "tags": ["create", "run", "project", "hello"],
+      "tags": [
+        "create",
+        "run",
+        "project",
+        "hello"
+      ],
       "summary": "Create a project, run the server, open localhost:8000.",
       "section": "Start"
     },
@@ -28,7 +43,12 @@
       "id": "structure",
       "title": "Project structure",
       "href": "structure.html",
-      "tags": ["structure", "layout", "files", "folders"],
+      "tags": [
+        "structure",
+        "layout",
+        "files",
+        "folders"
+      ],
       "summary": "config.yml, urls.yml, view.yml, template/, and public/.",
       "section": "Guide"
     },
@@ -36,7 +56,13 @@
       "id": "config",
       "title": "Configuration",
       "href": "config.html",
-      "tags": ["config", "yaml", "server", "static", "template"],
+      "tags": [
+        "config",
+        "yaml",
+        "server",
+        "static",
+        "template"
+      ],
       "summary": "YAML settings for host, port, static files, and templates.",
       "section": "Guide"
     },
@@ -44,7 +70,12 @@
       "id": "url",
       "title": "URLs",
       "href": "url.html",
-      "tags": ["urls", "routes", "router", "path"],
+      "tags": [
+        "urls",
+        "routes",
+        "router",
+        "path"
+      ],
       "summary": "Map URL paths to view names in urls.yml.",
       "section": "Guide"
     },
@@ -52,7 +83,11 @@
       "id": "view",
       "title": "Views",
       "href": "view.html",
-      "tags": ["views", "view.yml", "template"],
+      "tags": [
+        "views",
+        "view.yml",
+        "template"
+      ],
       "summary": "Connect view names to HTML templates in view.yml.",
       "section": "Guide"
     },
@@ -60,7 +95,12 @@
       "id": "templates",
       "title": "Templates",
       "href": "templates.html",
-      "tags": ["html", "template", "variables", "include"],
+      "tags": [
+        "html",
+        "template",
+        "variables",
+        "include"
+      ],
       "summary": "Escape variables, raw HTML, and include partials.",
       "section": "Guide"
     },
@@ -68,7 +108,13 @@
       "id": "static",
       "title": "Static files",
       "href": "static.html",
-      "tags": ["css", "js", "images", "mime", "public"],
+      "tags": [
+        "css",
+        "js",
+        "images",
+        "mime",
+        "public"
+      ],
       "summary": "Serve CSS, JS, and images from the public directory.",
       "section": "Guide"
     },
@@ -76,7 +122,13 @@
       "id": "cli",
       "title": "CLI",
       "href": "cli.html",
-      "tags": ["cli", "create", "run", "build", "commands"],
+      "tags": [
+        "cli",
+        "create",
+        "run",
+        "build",
+        "commands"
+      ],
       "summary": "toko create, toko run, and toko build commands.",
       "section": "Tools"
     },
@@ -84,7 +136,12 @@
       "id": "build",
       "title": "Production build",
       "href": "build.html",
-      "tags": ["build", "deploy", "production", "executable"],
+      "tags": [
+        "build",
+        "deploy",
+        "production",
+        "executable"
+      ],
       "summary": "Standalone package under build/<name>/ with ./<name>.",
       "section": "Tools"
     },
@@ -92,7 +149,12 @@
       "id": "security",
       "title": "Security",
       "href": "security.html",
-      "tags": ["security", "traversal", "validation", "headers"],
+      "tags": [
+        "security",
+        "traversal",
+        "validation",
+        "headers"
+      ],
       "summary": "Path traversal protection and request validation.",
       "section": "Quality"
     },
@@ -100,8 +162,30 @@
       "id": "perf",
       "title": "Performance",
       "href": "perf.html",
-      "tags": ["performance", "benchmark", "rps", "latency", "cache"],
+      "tags": [
+        "performance",
+        "benchmark",
+        "rps",
+        "latency",
+        "cache"
+      ],
       "summary": "Caching, concurrency, and the local perf harness.",
+      "section": "Quality"
+    },
+    {
+      "id": "agents",
+      "title": "Agents",
+      "href": "agents.html",
+      "tags": [
+        "agents",
+        "cursor",
+        "claude",
+        "freebuff",
+        "rules",
+        "tests",
+        "docs"
+      ],
+      "summary": "Rules for AI agents: zero deps, scaffold shape, tests and docs on every change.",
       "section": "Quality"
     }
   ]

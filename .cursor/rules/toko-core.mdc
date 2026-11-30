@@ -1,0 +1,23 @@
+---
+description: Toko core agent rules — zero deps, tests, docs, scaffold shape, performance
+alwaysApply: true
+---
+
+# Toko
+
+Read and obey root `AGENTS.md` on every task.
+
+## Non-negotiable
+
+- Zero crates: keep `[dependencies]` empty
+- Preserve scaffold:
+
+```text
+config.yml / urls.yml / view.yml / template/ / public/{css,js,images}/ / src/main.rs
+```
+
+- Short clean std Rust — no fake stubs
+- Every code add/edit → **tests** + **docs/** (+ `search.json`) in the same task
+- Run `cargo test` before done
+- Never claim beating Bun without paired reproducible benchmarks
+- Do not commit unless asked

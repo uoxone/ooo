@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agents · Toko Docs</title>
+  <meta name="description" content="Toko docs — Agents">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="agents">
+  <div class="shell">
+    <header class="mast">
+      <a class="logo" href="index.html">
+        <span class="mark">Toko</span>
+        <span class="issue">Vol. 01</span>
+      </a>
+      <div class="head">Toko Docs</div>
+      <button class="menu" id="menu" type="button">Menu</button>
+      <button class="searchbtn" data-search type="button">Search <span class="arrow">↗</span></button>
+    </header>
+
+    <div class="body">
+    <aside class="side" id="side">
+
+      <div class="group">
+        <p class="label">Start</p>
+        <div class="nav">
+          <a href="index.html" data-id="intro">Introduction</a>
+          <a href="install.html" data-id="install">Install</a>
+          <a href="quickstart.html" data-id="quickstart">Quick start</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Guide</p>
+        <div class="nav">
+          <a href="structure.html" data-id="structure">Project structure</a>
+          <a href="config.html" data-id="config">Configuration</a>
+          <a href="url.html" data-id="url">URLs</a>
+          <a href="view.html" data-id="view">Views</a>
+          <a href="templates.html" data-id="templates">Templates</a>
+          <a href="static.html" data-id="static">Static files</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Tools</p>
+        <div class="nav">
+          <a href="cli.html" data-id="cli">CLI</a>
+          <a href="build.html" data-id="build">Production build</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Quality</p>
+        <div class="nav">
+          <a href="security.html" data-id="security">Security</a>
+          <a href="perf.html" data-id="perf">Performance</a>
+          <a href="agents.html" data-id="agents" class="active">Agents</a>
+        </div>
+      </div>
+
+      <div class="hint">
+        Press <kbd>Ctrl</kbd> <kbd>K</kbd> — search titles &amp; tags.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div class="crumb">Quality / Agents</div>
+        <div class="tags"><span class="tag">agents</span><span class="tag">cursor</span><span class="tag">claude</span><span class="tag">rules</span><span class="tag">tests</span></div>
+      </div>
+      <article class="article">
+      <h1>Agents</h1>
+      <p>AI contributors (Cursor, Claude, Freebuff, Codex, …) must follow root <code>AGENTS.md</code>.</p>
+      <h2>Non-negotiable</h2>
+      <ul>
+        <li>Zero external crates — keep <code>[dependencies]</code> empty</li>
+        <li>Preserve scaffold: <code>config.yml</code>, <code>urls.yml</code>, <code>view.yml</code>, <code>template/</code>, <code>public/</code>, <code>src/main.rs</code></li>
+        <li>Short, clean, standard Rust</li>
+        <li>Every code change → tests + <code>docs/</code> update</li>
+        <li>Run <code>cargo test</code> before done</li>
+        <li>Never claim beating Bun without paired benchmarks</li>
+      </ul>
+      <h2>Scaffold shape</h2>
+      <pre><code>my_project/
+├── config.yml
+├── urls.yml
+├── view.yml
+├── template/
+│   └── home.html
+├── public/
+│   ├── css/
+│   ├── js/
+│   └── images/
+└── src/
+    └── main.rs</code></pre>
+      <div class="note">Also enforced for Cursor via <code>.cursor/rules/toko-core.mdc</code> (alwaysApply).</div>
+</article>
+    </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="panel">
+      <div class="bar">
+        <input id="overlay-input" type="search" placeholder="Search pages & tags…" autocomplete="off">
+        <span class="esc">ESC</span>
+      </div>
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+  <script src="assets/search.js"></script>
+</body>
+</html>
