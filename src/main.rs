@@ -1,3 +1,5 @@
+//! Toko CLI entry point.
+
 fn main() {
-    println!("Hello, world!");
+    toko::cli::run();
 }

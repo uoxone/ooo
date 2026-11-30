@@ -1,1 +1,5 @@
 /target
+**/build/
+*.swp
+.DS_Store
+examples/

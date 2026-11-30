@@ -1,0 +1,58 @@
+//! CLI create + build integration tests.
+
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn toko_bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_toko"))
+}
+
+#[test]
+fn create_and_build_package() {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let workspace = std::env::temp_dir().join(format!("toko_cli_{}", nanos));
+    fs::create_dir_all(&workspace).unwrap();
+
+    let name = format!("app_{}", nanos);
+    let status = Command::new(toko_bin())
+        .current_dir(&workspace)
+        .args(["create", "project", &name])
+        .status()
+        .unwrap();
+    assert!(status.success());
+
+    let project = workspace.join(&name);
+    assert!(project.join("config.yml").is_file());
+    assert!(project.join("template/home.html").is_file());
+    assert!(project.join("public/js/app.js").is_file());
+
+    // Use the test binary as the packaged runtime to avoid a nested release build.
+    let status = Command::new(toko_bin())
+        .current_dir(&project)
+        .env("TOKO_RUNTIME_BIN", toko_bin())
+        .args(["build"])
+        .status()
+        .unwrap();
+    assert!(status.success());
+
+    let package = project.join("build").join(&name);
+    assert!(package.join(&name).is_file());
+    assert!(package.join("config.yml").is_file());
+    assert!(package.join("urls.yml").is_file());
+    assert!(package.join("view.yml").is_file());
+    assert!(package.join("template/home.html").is_file());
+    assert!(package.join("public/css/style.css").is_file());
+    assert!(package.join("README.txt").is_file());
+
+    // Package directory name is the project name; executable shares that name.
+    assert_ne!(package, package.join(&name));
+    assert!(package.is_dir());
+    assert!(package.join(&name).is_file());
+
+    let _ = fs::remove_dir_all(&workspace);
+}
