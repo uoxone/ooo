@@ -78,7 +78,7 @@
         <li>Zero external crates — keep <code>[dependencies]</code> empty</li>
         <li>Preserve scaffold: <code>config.yml</code>, <code>urls.yml</code>, <code>view.yml</code>, <code>template/</code>, <code>public/</code>, <code>src/main.rs</code></li>
         <li>Short, clean, standard Rust</li>
-        <li>Every code change → tests + <code>docs/</code> update</li>
+        <li>Every code change → tests under <code>tests/</code> only (no <code>#[cfg(test)]</code> in <code>src/</code>) + <code>docs/</code> update</li>
         <li>Run <code>cargo test</code> before done</li>
         <li>Never claim beating Bun without paired benchmarks</li>
       </ul>

@@ -99,9 +99,11 @@
         "html",
         "template",
         "variables",
-        "include"
+        "include",
+        "extends",
+        "block"
       ],
-      "summary": "Escape variables, raw HTML, and include partials.",
+      "summary": "Variables, includes, and Django-style extends/block inheritance.",
       "section": "Guide"
     },
     {
@@ -185,7 +187,7 @@
         "tests",
         "docs"
       ],
-      "summary": "Rules for AI agents: zero deps, scaffold shape, tests and docs on every change.",
+      "summary": "Rules for AI agents: zero deps, scaffold shape, tests only under tests/, docs on every change.",
       "section": "Quality"
     }
   ]

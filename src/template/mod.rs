@@ -1,9 +1,11 @@
-//! Simple HTML template engine with variable substitution and includes.
+//! HTML template engine: variables, includes, and Django-style inheritance.
 //!
 //! Syntax:
-//! - `{{ name }}` — replace with context value (HTML-escaped)
-//! - `{{{ name }}}` — replace unescaped (raw HTML)
+//! - `{{ name }}` — HTML-escaped variable
+//! - `{{{ name }}}` — raw (unescaped) variable
 //! - `{% include "file.html" %}` — include another template
+//! - `{% extends "base.html" %}` — inherit from a parent (must be first tag)
+//! - `{% block name %}…{% endblock %}` — overridable region
 
 use std::collections::HashMap;
 use std::fs;
@@ -28,34 +30,18 @@ enum Part {
     Lit(String),
     Var { name: String, raw: bool },
     Include(String),
+    Block { name: String, body: Vec<Part> },
 }
 
 #[derive(Debug, Clone)]
 pub struct Compiled {
+    extends: Option<String>,
     parts: Vec<Part>,
 }
 
 impl Compiled {
-    pub fn render(&self, ctx: &HashMap<String, String>, engine: &Engine) -> Result<String, Error> {
-        let mut out = String::new();
-        for part in &self.parts {
-            match part {
-                Part::Lit(s) => out.push_str(s),
-                Part::Var { name, raw } => {
-                    let val = ctx.get(name).map(|s| s.as_str()).unwrap_or("");
-                    if *raw {
-                        out.push_str(val);
-                    } else {
-                        out.push_str(&html_escape(val));
-                    }
-                }
-                Part::Include(name) => {
-                    let nested = engine.render(name, ctx)?;
-                    out.push_str(&nested);
-                }
-            }
-        }
-        Ok(out)
+    fn collect_blocks(&self, into: &mut HashMap<String, Vec<Part>>) {
+        collect_blocks(&self.parts, into);
     }
 }
 
@@ -106,8 +92,7 @@ impl Engine {
     }
 
     pub fn render(&self, name: &str, ctx: &HashMap<String, String>) -> Result<String, Error> {
-        let compiled = self.get(name)?;
-        compiled.render(ctx, self)
+        self.render_chain(name, ctx, HashMap::new(), &mut Vec::new())
     }
 
     pub fn render_string(
@@ -116,8 +101,73 @@ impl Engine {
         ctx: &HashMap<String, String>,
     ) -> Result<String, Error> {
         let compiled = compile_source(source)?;
-        compiled.render(ctx, self)
+        let mut blocks = HashMap::new();
+        compiled.collect_blocks(&mut blocks);
+        match &compiled.extends {
+            Some(parent) => self.render_chain(parent, ctx, blocks, &mut Vec::new()),
+            None => render_parts(&compiled.parts, ctx, self, &blocks),
+        }
     }
+
+    fn render_chain(
+        &self,
+        name: &str,
+        ctx: &HashMap<String, String>,
+        mut blocks: HashMap<String, Vec<Part>>,
+        stack: &mut Vec<String>,
+    ) -> Result<String, Error> {
+        if stack.iter().any(|s| s == name) {
+            return Err(Error {
+                message: format!("extends cycle involving '{}'", name),
+            });
+        }
+        stack.push(name.to_string());
+        let compiled = self.get(name)?;
+        compiled.collect_blocks(&mut blocks);
+        match &compiled.extends {
+            Some(parent) => self.render_chain(parent, ctx, blocks, stack),
+            None => render_parts(&compiled.parts, ctx, self, &blocks),
+        }
+    }
+}
+
+fn collect_blocks(parts: &[Part], into: &mut HashMap<String, Vec<Part>>) {
+    for part in parts {
+        if let Part::Block { name, body } = part {
+            into.entry(name.clone()).or_insert_with(|| body.clone());
+            collect_blocks(body, into);
+        }
+    }
+}
+
+fn render_parts(
+    parts: &[Part],
+    ctx: &HashMap<String, String>,
+    engine: &Engine,
+    blocks: &HashMap<String, Vec<Part>>,
+) -> Result<String, Error> {
+    let mut out = String::new();
+    for part in parts {
+        match part {
+            Part::Lit(s) => out.push_str(s),
+            Part::Var { name, raw } => {
+                let val = ctx.get(name).map(|s| s.as_str()).unwrap_or("");
+                if *raw {
+                    out.push_str(val);
+                } else {
+                    out.push_str(&html_escape(val));
+                }
+            }
+            Part::Include(name) => {
+                out.push_str(&engine.render(name, ctx)?);
+            }
+            Part::Block { name, body } => {
+                let use_body = blocks.get(name).map(|b| b.as_slice()).unwrap_or(body);
+                out.push_str(&render_parts(use_body, ctx, engine, blocks)?);
+            }
+        }
+    }
+    Ok(out)
 }
 
 fn safe_template_path(root: &Path, name: &str) -> Result<PathBuf, Error> {
@@ -126,7 +176,6 @@ fn safe_template_path(root: &Path, name: &str) -> Result<PathBuf, Error> {
             message: "invalid template name".into(),
         });
     }
-    // Disallow absolute paths and parent traversal in the logical name
     let path = Path::new(name);
     if path.is_absolute() {
         return Err(Error {
@@ -161,80 +210,177 @@ fn safe_template_path(root: &Path, name: &str) -> Result<PathBuf, Error> {
 }
 
 fn compile_source(source: &str) -> Result<Compiled, Error> {
-    let mut parts = Vec::new();
     let bytes = source.as_bytes();
     let mut i = 0;
+    let mut extends: Option<String> = None;
+    let mut stack: Vec<(Option<String>, Vec<Part>)> = vec![(None, Vec::new())];
     let mut lit = String::new();
+    let mut seen_tag = false;
 
     while i < bytes.len() {
         if bytes[i] == b'{' && i + 1 < bytes.len() {
             if bytes[i + 1] == b'{' {
-                // Variable: {{ name }} or {{{ name }}}
-                if !lit.is_empty() {
-                    parts.push(Part::Lit(std::mem::take(&mut lit)));
-                }
+                flush_lit(&mut lit, &mut stack);
                 let raw = i + 2 < bytes.len() && bytes[i + 2] == b'{';
                 let start = if raw { i + 3 } else { i + 2 };
                 let close = if raw { "}}}" } else { "}}" };
-                if let Some(rel) = find_subslice(&bytes[start..], close.as_bytes()) {
-                    let name = std::str::from_utf8(&bytes[start..start + rel])
-                        .map_err(|_| Error {
-                            message: "invalid UTF-8 in template variable".into(),
-                        })?
-                        .trim()
-                        .to_string();
-                    if name.is_empty() {
-                        return Err(Error {
-                            message: "empty template variable".into(),
-                        });
-                    }
-                    parts.push(Part::Var { name, raw });
-                    i = start + rel + close.len();
-                    continue;
-                }
-                return Err(Error {
+                let rel = find_subslice(&bytes[start..], close.as_bytes()).ok_or_else(|| Error {
                     message: "unclosed template variable".into(),
-                });
+                })?;
+                let name = std::str::from_utf8(&bytes[start..start + rel])
+                    .map_err(|_| Error {
+                        message: "invalid UTF-8 in template variable".into(),
+                    })?
+                    .trim()
+                    .to_string();
+                if name.is_empty() {
+                    return Err(Error {
+                        message: "empty template variable".into(),
+                    });
+                }
+                push_part(&mut stack, Part::Var { name, raw });
+                i = start + rel + close.len();
+                continue;
             }
             if bytes[i + 1] == b'%' {
-                if !lit.is_empty() {
-                    parts.push(Part::Lit(std::mem::take(&mut lit)));
-                }
+                flush_lit(&mut lit, &mut stack);
                 let start = i + 2;
-                if let Some(rel) = find_subslice(&bytes[start..], b"%}") {
-                    let tag = std::str::from_utf8(&bytes[start..start + rel])
-                        .map_err(|_| Error {
-                            message: "invalid UTF-8 in template tag".into(),
-                        })?
-                        .trim();
-                    parts.push(parse_tag(tag)?);
-                    i = start + rel + 2;
-                    continue;
-                }
-                return Err(Error {
+                let rel = find_subslice(&bytes[start..], b"%}").ok_or_else(|| Error {
                     message: "unclosed template tag".into(),
-                });
+                })?;
+                let tag = std::str::from_utf8(&bytes[start..start + rel])
+                    .map_err(|_| Error {
+                        message: "invalid UTF-8 in template tag".into(),
+                    })?
+                    .trim();
+                parse_tag(tag, &mut extends, &mut stack, &mut seen_tag)?;
+                i = start + rel + 2;
+                continue;
             }
         }
         lit.push(bytes[i] as char);
         i += 1;
     }
 
-    if !lit.is_empty() {
-        parts.push(Part::Lit(lit));
+    flush_lit(&mut lit, &mut stack);
+
+    if stack.len() != 1 {
+        let open = stack.last().and_then(|(n, _)| n.as_deref()).unwrap_or("?");
+        return Err(Error {
+            message: format!("unclosed block '{}'", open),
+        });
     }
-    Ok(Compiled { parts })
+
+    let (_, parts) = stack.pop().unwrap();
+    Ok(Compiled { extends, parts })
 }
 
-fn parse_tag(tag: &str) -> Result<Part, Error> {
-    let mut parts = tag.split_whitespace();
-    let cmd = parts.next().unwrap_or("");
+fn flush_lit(lit: &mut String, stack: &mut Vec<(Option<String>, Vec<Part>)>) {
+    if !lit.is_empty() {
+        push_part(stack, Part::Lit(std::mem::take(lit)));
+    }
+}
+
+fn push_part(stack: &mut Vec<(Option<String>, Vec<Part>)>, part: Part) {
+    stack.last_mut().unwrap().1.push(part);
+}
+
+fn only_whitespace(parts: &[Part]) -> bool {
+    parts.iter().all(|p| match p {
+        Part::Lit(s) => s.chars().all(char::is_whitespace),
+        _ => false,
+    })
+}
+
+fn parse_tag(
+    tag: &str,
+    extends: &mut Option<String>,
+    stack: &mut Vec<(Option<String>, Vec<Part>)>,
+    seen_tag: &mut bool,
+) -> Result<(), Error> {
+    let mut words = tag.split_whitespace();
+    let cmd = words.next().unwrap_or("");
     match cmd {
+        "extends" => {
+            if *seen_tag || extends.is_some() {
+                return Err(Error {
+                    message: "extends must be the first tag and appear once".into(),
+                });
+            }
+            let root = &stack[0].1;
+            if stack.len() != 1 || !only_whitespace(root) {
+                return Err(Error {
+                    message: "extends must be the first tag".into(),
+                });
+            }
+            // Drop leading whitespace so parent starts clean.
+            stack[0].1.clear();
+            let arg = words.next().ok_or_else(|| Error {
+                message: "extends requires a file name".into(),
+            })?;
+            if words.next().is_some() {
+                return Err(Error {
+                    message: "extends takes exactly one argument".into(),
+                });
+            }
+            let name = strip_quotes(arg).ok_or_else(|| Error {
+                message: "extends path must be a quoted string".into(),
+            })?;
+            *extends = Some(name.to_string());
+            *seen_tag = true;
+            Ok(())
+        }
+        "block" => {
+            let name = words.next().ok_or_else(|| Error {
+                message: "block requires a name".into(),
+            })?;
+            if words.next().is_some() {
+                return Err(Error {
+                    message: "block takes exactly one name".into(),
+                });
+            }
+            if name.is_empty() {
+                return Err(Error {
+                    message: "empty block name".into(),
+                });
+            }
+            *seen_tag = true;
+            stack.push((Some(name.to_string()), Vec::new()));
+            Ok(())
+        }
+        "endblock" => {
+            let optional = words.next();
+            if words.next().is_some() {
+                return Err(Error {
+                    message: "endblock takes at most one name".into(),
+                });
+            }
+            if stack.len() == 1 {
+                return Err(Error {
+                    message: "endblock without open block".into(),
+                });
+            }
+            let (open_name, body) = stack.pop().unwrap();
+            let open_name = open_name.expect("block frame");
+            if let Some(n) = optional {
+                if n != open_name {
+                    return Err(Error {
+                        message: format!(
+                            "endblock name '{}' does not match block '{}'",
+                            n, open_name
+                        ),
+                    });
+                }
+            }
+            *seen_tag = true;
+            push_part(stack, Part::Block { name: open_name, body });
+            Ok(())
+        }
         "include" => {
-            let arg = parts.next().ok_or_else(|| Error {
+            let arg = words.next().ok_or_else(|| Error {
                 message: "include requires a file name".into(),
             })?;
-            if parts.next().is_some() {
+            if words.next().is_some() {
                 return Err(Error {
                     message: "include takes exactly one argument".into(),
                 });
@@ -242,7 +388,9 @@ fn parse_tag(tag: &str) -> Result<Part, Error> {
             let name = strip_quotes(arg).ok_or_else(|| Error {
                 message: "include path must be a quoted string".into(),
             })?;
-            Ok(Part::Include(name.to_string()))
+            *seen_tag = true;
+            push_part(stack, Part::Include(name.to_string()));
+            Ok(())
         }
         other => Err(Error {
             message: format!("unknown template tag: {}", other),
@@ -277,83 +425,4 @@ pub fn html_escape(s: &str) -> String {
         }
     }
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::time::{SystemTime, UNIX_EPOCH};
-
-    #[test]
-    fn render_variables_escaped() {
-        let engine = Engine::new(".");
-        let mut ctx = HashMap::new();
-        ctx.insert("name".into(), "<b>Toko</b>".into());
-        let out = engine
-            .render_string("<h1>Hello {{ name }}</h1>", &ctx)
-            .unwrap();
-        assert_eq!(out, "<h1>Hello &lt;b&gt;Toko&lt;/b&gt;</h1>");
-    }
-
-    #[test]
-    fn render_raw_variable() {
-        let engine = Engine::new(".");
-        let mut ctx = HashMap::new();
-        ctx.insert("html".into(), "<b>ok</b>".into());
-        let out = engine.render_string("{{{ html }}}", &ctx).unwrap();
-        assert_eq!(out, "<b>ok</b>");
-    }
-
-    #[test]
-    fn missing_variable_is_empty() {
-        let engine = Engine::new(".");
-        let out = engine
-            .render_string("x={{ missing }}y", &HashMap::new())
-            .unwrap();
-        assert_eq!(out, "x=y");
-    }
-
-    #[test]
-    fn include_and_cache() {
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let dir = std::env::temp_dir().join(format!("toko_tpl_{}", nanos));
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("base.html"), "A {% include \"part.html\" %} B").unwrap();
-        fs::write(dir.join("part.html"), "PART {{ name }}").unwrap();
-
-        let engine = Engine::new(&dir);
-        let mut ctx = HashMap::new();
-        ctx.insert("name".into(), "X".into());
-        let out = engine.render("base.html", &ctx).unwrap();
-        assert_eq!(out, "A PART X B");
-
-        // Second render hits cache
-        let out2 = engine.render("base.html", &ctx).unwrap();
-        assert_eq!(out2, "A PART X B");
-
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn reject_path_traversal() {
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let dir = std::env::temp_dir().join(format!("toko_tpl_trav_{}", nanos));
-        fs::create_dir_all(&dir).unwrap();
-        let engine = Engine::new(&dir);
-        let err = engine.render("../secret.html", &HashMap::new()).unwrap_err();
-        assert!(err.message.contains("illegal") || err.message.contains("traversal"));
-        let _ = fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn unclosed_variable_errors() {
-        let err = Engine::compile("hello {{ name").unwrap_err();
-        assert!(err.message.contains("unclosed"));
-    }
 }

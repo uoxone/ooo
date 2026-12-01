@@ -1,0 +1,46 @@
+//! HTTP server accept/serve tests.
+
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
+use toko::http::{Handler, Response, Server};
+
+fn free_addr() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+    format!("127.0.0.1:{}", port)
+}
+
+#[test]
+fn serve_get_and_stop() {
+    let addr = free_addr();
+    let handler: Handler = Arc::new(|req| Response::text(200, format!("{} {}", req.method, req.path)));
+    let server = Arc::new(Server::new(addr.clone(), handler));
+    let handle = server.spawn();
+
+    let mut connected = false;
+    for _ in 0..50 {
+        if TcpStream::connect(&addr).is_ok() {
+            connected = true;
+            break;
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    assert!(connected, "server did not start");
+
+    let mut stream = TcpStream::connect(&addr).unwrap();
+    stream
+        .write_all(b"GET /ping HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .unwrap();
+    let mut buf = Vec::new();
+    stream.read_to_end(&mut buf).unwrap();
+    let body = String::from_utf8_lossy(&buf);
+    assert!(body.contains("200 OK"));
+    assert!(body.contains("GET /ping"));
+
+    server.stop();
+    let _ = handle.join();
+}

@@ -42,9 +42,10 @@ When you **add or edit** framework code, you MUST do all of the following in the
 
 ### 1) Tests
 
-- Add or update tests with Rust’s built-in `#[test]` / `tests/` — no external test crates.
-- Cover the changed behavior (unit and/or integration).
-- For security-sensitive paths (static files, templates, HTTP parsing): add/keep security tests.
+- **All tests live under `tests/` only.** Do not add `#[cfg(test)]` modules or `#[test]` functions inside `src/`.
+- Use Rust’s built-in `#[test]` in `tests/*.rs` — no external test crates.
+- Cover the changed behavior (unit and/or integration) through the crate’s public API.
+- For security-sensitive paths (static files, templates, HTTP parsing): add/keep security tests under `tests/`.
 - Run `cargo test` and fix failures before finishing.
 
 ### 2) Docs (`docs/`)
@@ -110,6 +111,7 @@ build/<name>/
 - Do not install crates (`cargo add`, rewriting deps)
 - Do not restructure user projects away from the YAML + `template/` + `public/` model
 - Do not skip tests or docs “to save time”
+- Do not put tests inside `src/` (`#[cfg(test)]` / inline `#[test]` are forbidden)
 - Do not expand scope into unrelated refactors
 - Do not commit unless the human asks
 
@@ -118,7 +120,7 @@ build/<name>/
 A change is complete only when:
 
 1. Code is short, clean, and compiles
-2. `cargo test` passes (including new/updated tests)
+2. `cargo test` passes (including new/updated tests under `tests/` only)
 3. `docs/` + `search.json` reflect the change
 4. Scaffold / create-project structure is preserved
 5. No new external dependencies were introduced

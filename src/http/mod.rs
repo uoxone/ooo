@@ -4,6 +4,6 @@ mod request;
 mod response;
 mod server;
 
-pub use request::{Method, Request};
+pub use request::{Error as RequestError, Method, Request};
 pub use response::Response;
-pub use server::Server;
+pub use server::{Handler, Server};

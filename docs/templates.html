@@ -68,7 +68,7 @@
     <main class="main">
       <div class="top">
         <div class="crumb">Guide / Templates</div>
-        <div class="tags"><span class="tag">html</span><span class="tag">template</span><span class="tag">variables</span><span class="tag">include</span></div>
+        <div class="tags"><span class="tag">html</span><span class="tag">template</span><span class="tag">variables</span><span class="tag">include</span><span class="tag">extends</span><span class="tag">block</span></div>
       </div>
       <article class="article">
 
@@ -80,6 +80,25 @@
         <li><code>{{ name }}</code> — HTML-escaped</li>
         <li><code>{{{ html }}}</code> — raw</li>
         <li><code>{% include "file.html" %}</code> — nested template</li>
+      </ul>
+
+      <h2>Inheritance</h2>
+      <p>Django-style layout with <code>extends</code> and <code>block</code>. The child must put <code>{% extends %}</code> first; only blocks are kept from the child.</p>
+      <pre><code>&lt;!-- template/base.html --&gt;
+&lt;html&gt;
+  &lt;title&gt;{% block title %}Toko{% endblock %}&lt;/title&gt;
+  &lt;body&gt;{% block body %}{% endblock %}&lt;/body&gt;
+&lt;/html&gt;
+
+&lt;!-- template/home.html --&gt;
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block body %}Hello {{ name }}{% endblock %}</code></pre>
+      <ul>
+        <li><code>{% extends "base.html" %}</code> — inherit parent (first tag only)</li>
+        <li><code>{% block name %}…{% endblock %}</code> — overridable region</li>
+        <li><code>{% endblock name %}</code> — optional matching name</li>
+        <li>Nested extends: the deepest child wins per block</li>
       </ul>
       <p>Built-in context: <code>path</code>, <code>method</code>, <code>query</code>.</p>
 

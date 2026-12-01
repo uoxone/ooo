@@ -17,7 +17,7 @@ config.yml / urls.yml / view.yml / template/ / public/{css,js,images}/ / src/mai
 ```
 
 - Short clean std Rust — no fake stubs
-- Every code add/edit → **tests** + **docs/** (+ `search.json`) in the same task
+- Every code add/edit → **tests/** (never `#[cfg(test)]` in `src/`) + **docs/** (+ `search.json`) in the same task
 - Run `cargo test` before done
 - Never claim beating Bun without paired reproducible benchmarks
 - Do not commit unless asked

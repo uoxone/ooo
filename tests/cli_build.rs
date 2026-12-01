@@ -4,9 +4,23 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
+use toko::cli::build_project;
 
 fn toko_bin() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_toko"))
+}
+
+#[test]
+fn validate_rejects_incomplete() {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("toko_build_bad_{}", nanos));
+    fs::create_dir_all(&root).unwrap();
+    let err = build_project(&root).unwrap_err();
+    assert!(err.message.contains("missing"));
+    let _ = fs::remove_dir_all(&root);
 }
 
 #[test]
