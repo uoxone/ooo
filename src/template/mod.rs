@@ -258,8 +258,9 @@ fn compile_source(source: &str) -> Result<Compiled, Error> {
                 continue;
             }
         }
-        lit.push(bytes[i] as char);
-        i += 1;
+        let ch = source[i..].chars().next().unwrap();
+        lit.push(ch);
+        i += ch.len_utf8();
     }
 
     flush_lit(&mut lit, &mut stack);

@@ -54,7 +54,10 @@ fn demo_project_home_static_and_404() {
 
     let home = http_get(&addr, "/");
     assert!(home.contains("200 OK"));
-    assert!(home.contains("Welcome to Toko"));
+    assert!(home.contains("Content-Type: text/html; charset=utf-8"));
+    assert!(home.contains("<title>Document</title>"));
+    assert!(home.contains("<h1>"));
+    assert!(!home.contains('Ø'));
 
     let css = http_get(&addr, "/public/css/style.css");
     assert!(css.contains("200 OK"));

@@ -28,6 +28,19 @@ fn render_variables_escaped() {
 }
 
 #[test]
+fn preserves_utf8_literals_and_variables() {
+    let engine = Engine::new(".");
+    let mut ctx = HashMap::new();
+    ctx.insert("name".into(), "太郎".into());
+    let out = engine
+        .render_string("<h1>こんにちは {{ name }}</h1>", &ctx)
+        .unwrap();
+    assert_eq!(out, "<h1>こんにちは 太郎</h1>");
+    // Regression: byte-as-char compile turned UTF-8 into Latin-1 mojibake.
+    assert!(!out.contains('Ø'));
+}
+
+#[test]
 fn render_raw_variable() {
     let engine = Engine::new(".");
     let mut ctx = HashMap::new();
