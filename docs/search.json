@@ -131,7 +131,7 @@
         "build",
         "commands"
       ],
-      "summary": "ooo create, ooo run, and ooo build commands.",
+      "summary": "Bare ooo summary, ooo -h, create, run, and build commands.",
       "section": "Tools"
     },
     {

@@ -18,6 +18,8 @@ pub enum Command {
     Build { root: PathBuf },
     Version,
     Help,
+    /// Bare `ooo` with no args — short intro, not a server start.
+    Summary,
 }
 
 #[derive(Debug)]
@@ -49,8 +51,8 @@ impl From<&str> for Error {
 
 /// Parse CLI arguments.
 ///
-/// Production binaries produced by `ooo build` are typically invoked as
-/// `./my_project` with no arguments; that maps to `run` in the current directory.
+/// Bare `ooo` (no args) shows a short summary. Production binaries from
+/// `ooo build` (e.g. `./my_project` with no args) still run the server in `.`.
 pub fn parse_args<I, S>(program: &str, args: I) -> Result<Command, Error>
 where
     I: IntoIterator<Item = S>,
@@ -60,7 +62,10 @@ where
     let basename = program_basename(program);
 
     if args.is_empty() {
-        // `./my_project` or bare `ooo` → run current directory
+        if basename == "ooo" {
+            return Ok(Command::Summary);
+        }
+        // `./my_project` → run current directory
         return Ok(Command::Run {
             root: PathBuf::from("."),
         });
@@ -137,6 +142,13 @@ fn program_basename(program: &str) -> String {
         .to_string()
 }
 
+pub fn print_summary() {
+    println!(
+        "OOO — high-performance full-stack web framework.\n\n\
+         Need help?  ooo -h"
+    );
+}
+
 pub fn print_help() {
     println!(
         "OOO — high-performance full-stack web framework\n\n\
@@ -145,7 +157,7 @@ pub fn print_help() {
            ooo run [project_dir]      Start the development server\n\
            ooo build [project_dir]    Build a standalone deployable package\n\
            ooo version                Print version\n\
-           ooo help                   Show this help\n\n\
+           ooo -h                     Show this help\n\n\
          Production package layout (after build):\n\
            build/<name>/\n\
              <name>          executable (run with ./<name>)\n\
@@ -179,6 +191,7 @@ pub fn run() {
 
 fn execute(command: Command) -> Result<(), Box<dyn std::error::Error>> {
     match command {
+        Command::Summary => print_summary(),
         Command::Help => print_help(),
         Command::Version => println!("ooo {}", env!("CARGO_PKG_VERSION")),
         Command::Create { name } => {

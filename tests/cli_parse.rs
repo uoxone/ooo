@@ -25,7 +25,19 @@ fn parse_run_default() {
 }
 
 #[test]
-fn bare_invocation_runs_cwd() {
+fn bare_ooo_shows_summary() {
+    assert_eq!(
+        parse_args("ooo", Vec::<&str>::new()).unwrap(),
+        Command::Summary
+    );
+    assert_eq!(
+        parse_args("/usr/local/bin/ooo", Vec::<&str>::new()).unwrap(),
+        Command::Summary
+    );
+}
+
+#[test]
+fn bare_production_binary_runs_cwd() {
     assert_eq!(
         parse_args("./my_project", Vec::<&str>::new()).unwrap(),
         Command::Run {

@@ -15,7 +15,7 @@
     <header class="mast">
       <a class="logo" href="index.html">
         <span class="mark">OOO</span>
-        <span class="issue">Vol. 01</span>
+        <span class="issue">V : 0.0.1</span>
       </a>
       <div class="head">OOO Docs</div>
       <button class="menu" id="menu" type="button">Menu</button>
@@ -74,12 +74,13 @@
 
       <h1>CLI</h1>
       <ul>
+        <li><code>ooo</code> — short intro (need help? <code>ooo -h</code>)</li>
         <li><code>ooo create project &lt;name&gt;</code> — scaffold a project</li>
         <li><code>ooo run [dir]</code> — development server</li>
         <li><code>ooo build [dir]</code> — production package</li>
-        <li><code>ooo version</code> / <code>ooo help</code></li>
+        <li><code>ooo version</code> / <code>ooo -h</code></li>
       </ul>
-      <p>A production binary with no args runs the server in the current directory (<code>./my_project</code>).</p>
+      <p>Bare <code>ooo</code> prints a one-line summary. A production binary with no args still runs the server in the current directory (<code>./my_project</code>).</p>
 
       </article>
     </main>

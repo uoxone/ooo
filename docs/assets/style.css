@@ -163,6 +163,87 @@ a {
   overflow: auto;
   height: 100%;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) #121212;
+}
+
+.side::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.side::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.side::-webkit-scrollbar-track {
+  background: #121212;
+  border-left: 1.5px solid #333;
+}
+
+.side::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border: 2px solid #121212;
+}
+
+.side::-webkit-scrollbar-thumb:hover {
+  background: #fff;
+}
+
+.side::-webkit-scrollbar-thumb:active {
+  background: var(--violet);
+}
+
+.side:has(> .scroll) {
+  display: flex;
+  overflow: hidden;
+}
+
+.side .scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.side .scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.side .rail {
+  position: relative;
+  flex: 0 0 16px;
+  background: #2a2a2a;
+  border-left: 1.5px solid #454545;
+  touch-action: none;
+}
+
+.side .rail[hidden] {
+  display: none;
+}
+
+.side .thumb {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  background: var(--accent);
+  cursor: grab;
+}
+
+.side .thumb:hover {
+  background: #fff;
+}
+
+.side .thumb.drag {
+  background: var(--violet);
+  cursor: grabbing;
 }
 
 .side .group {
