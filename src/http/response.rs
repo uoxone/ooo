@@ -110,7 +110,7 @@ impl Response {
             write!(writer, "Content-Length: {}\r\n", self.body.len())?;
         }
         if !has_server {
-            write!(writer, "Server: Toko\r\n")?;
+            write!(writer, "Server: OOO\r\n")?;
         }
         if !has_connection {
             write!(writer, "Connection: close\r\n")?;

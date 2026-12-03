@@ -1,4 +1,4 @@
-//! Toko — high-performance full-stack web framework (zero external deps).
+//! OOO — high-performance full-stack web framework (zero external deps).
 
 pub mod app;
 pub mod cli;

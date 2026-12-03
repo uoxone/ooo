@@ -1,7 +1,7 @@
 //! Router resolution tests.
 
-use toko::config::RouteConfig;
-use toko::Router;
+use ooo::config::RouteConfig;
+use ooo::Router;
 
 fn sample() -> Router {
     Router::new(vec![

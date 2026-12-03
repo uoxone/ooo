@@ -1,4 +1,4 @@
-//! `toko create project <name>` — scaffold a new Toko project.
+//! `ooo create project <name>` — scaffold a new OOO project.
 
 use super::{validate_project_name, Error};
 use std::fs;
@@ -30,11 +30,11 @@ const HOME_HTML: &str = r#"<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Toko</title>
+    <title>OOO</title>
     <link rel="stylesheet" href="/public/css/style.css">
 </head>
 <body>
-    <h1>Welcome to Toko</h1>
+    <h1>Welcome to OOO</h1>
     <p>Edit template/home.html to get started.</p>
 </body>
 </html>
@@ -46,7 +46,7 @@ const STYLE_CSS: &str = r#"body {
 }
 "#;
 
-/// Create a new project directory with the standard Toko layout.
+/// Create a new project directory with the standard OOO layout.
 pub fn create_project(name: &str) -> Result<PathBuf, Error> {
     validate_project_name(name)?;
     let root = PathBuf::from(name);

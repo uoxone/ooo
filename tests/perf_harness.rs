@@ -1,6 +1,6 @@
 //! Performance harness (not a claim of superiority).
 //!
-//! Measures RPS and latency for the local Toko server under a fixed load.
+//! Measures RPS and latency for the local OOO server under a fixed load.
 //! Run with: `cargo test --test perf_harness -- --nocapture`
 //!
 //! Compare against Bun.js separately on identical hardware; do not treat
@@ -12,8 +12,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
-use toko::http::{Request, Response, Server};
-use toko::App;
+use ooo::http::{Request, Response, Server};
+use ooo::App;
 
 fn free_port() -> u16 {
     TcpListener::bind("127.0.0.1:0")
@@ -99,7 +99,7 @@ fn measure_home_rps_and_latency() {
     let p99 = samples[((n as f64 * 0.99) as usize).min(n - 1)];
     let rps = n as f64 / elapsed.as_secs_f64();
 
-    println!("--- Toko perf harness (home page) ---");
+    println!("--- OOO perf harness (home page) ---");
     println!("requests:  {}", n);
     println!("wall:      {:.3}s", elapsed.as_secs_f64());
     println!("RPS:       {:.1}", rps);

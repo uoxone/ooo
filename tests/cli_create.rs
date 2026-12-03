@@ -2,8 +2,8 @@
 
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
-use toko::cli::{create_project, write_scaffold};
-use toko::Config;
+use ooo::cli::{create_project, write_scaffold};
+use ooo::Config;
 
 #[test]
 fn create_full_scaffold() {
@@ -11,7 +11,7 @@ fn create_full_scaffold() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let name = format!("toko_scaffold_{}", nanos);
+    let name = format!("ooo_scaffold_{}", nanos);
     let base = std::env::temp_dir().join(&name);
     write_scaffold(&base).unwrap();
 
@@ -34,7 +34,7 @@ fn refuse_existing_path() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let parent = std::env::temp_dir().join(format!("toko_parent_{}", nanos));
+    let parent = std::env::temp_dir().join(format!("ooo_parent_{}", nanos));
     fs::create_dir_all(&parent).unwrap();
     let name = "already_here";
     fs::create_dir(parent.join(name)).unwrap();

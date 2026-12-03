@@ -108,7 +108,7 @@ fn handle_connection(mut stream: TcpStream, handler: Handler) {
         match e.kind() {
             std::io::ErrorKind::BrokenPipe | std::io::ErrorKind::ConnectionReset => {}
             _ => {
-                let _ = writeln!(std::io::stderr(), "toko: write error: {}", e);
+                let _ = writeln!(std::io::stderr(), "ooo: write error: {}", e);
             }
         }
     }

@@ -5,7 +5,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
-use toko::http::{Handler, Response, Server};
+use ooo::http::{Handler, Response, Server};
 
 fn free_addr() -> String {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();

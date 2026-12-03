@@ -1,11 +1,11 @@
 [package]
-name = "toko"
+name = "ooo"
 description = "High-performance full-stack web framework in pure Rust (zero external crates)."
-version = "0.0.3"
+version = "0.0.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/uoxone/toko"
-documentation = "https://uoxone.github.io/toko/"
+repository = "https://github.com/uoxone/ooo"
+documentation = "https://uoxone.github.io/ooo/"
 readme = "README.md"
 keywords = ["web", "framework", "http", "yaml"]
 categories = ["web-programming::http-server"]
@@ -14,7 +14,7 @@ exclude = ["docs", "docs/**"]
 [dependencies]
 
 [[bin]]
-name = "toko"
+name = "ooo"
 path = "src/main.rs"
 
 [profile.release]

@@ -1,4 +1,4 @@
-//! Toko command-line interface.
+//! OOO command-line interface.
 
 pub mod build;
 pub mod create;
@@ -49,7 +49,7 @@ impl From<&str> for Error {
 
 /// Parse CLI arguments.
 ///
-/// Production binaries produced by `toko build` are typically invoked as
+/// Production binaries produced by `ooo build` are typically invoked as
 /// `./my_project` with no arguments; that maps to `run` in the current directory.
 pub fn parse_args<I, S>(program: &str, args: I) -> Result<Command, Error>
 where
@@ -60,7 +60,7 @@ where
     let basename = program_basename(program);
 
     if args.is_empty() {
-        // `./my_project` or bare `toko` → run current directory
+        // `./my_project` or bare `ooo` → run current directory
         return Ok(Command::Run {
             root: PathBuf::from("."),
         });
@@ -77,12 +77,12 @@ where
         "version" | "--version" | "-V" => Ok(Command::Version),
         "help" | "--help" | "-h" => Ok(Command::Help),
         other => {
-            // Allow `toko ./path` as run shorthand when not a known command
+            // Allow `ooo ./path` as run shorthand when not a known command
             if other.starts_with('.') || other.starts_with('/') || Path::new(other).exists() {
                 Ok(Command::Run {
                     root: PathBuf::from(other),
                 })
-            } else if basename != "toko" {
+            } else if basename != "ooo" {
                 Err(format!("unknown argument `{}` (try `{} --help`)", other, basename).into())
             } else {
                 Err(format!("unknown command `{}`", other).into())
@@ -94,7 +94,7 @@ where
 fn parse_create(args: &[String]) -> Result<Command, Error> {
     if args.len() < 2 || args[0] != "project" {
         return Err(
-            "usage: toko create project <name>\nexample: toko create project my_project".into(),
+            "usage: ooo create project <name>\nexample: ooo create project my_project".into(),
         );
     }
     let name = &args[1];
@@ -139,13 +139,13 @@ fn program_basename(program: &str) -> String {
 
 pub fn print_help() {
     println!(
-        "Toko — high-performance full-stack web framework\n\n\
+        "OOO — high-performance full-stack web framework\n\n\
          Usage:\n\
-           toko create project <name>  Create a new project\n\
-           toko run [project_dir]      Start the development server\n\
-           toko build [project_dir]    Build a standalone deployable package\n\
-           toko version                Print version\n\
-           toko help                   Show this help\n\n\
+           ooo create project <name>  Create a new project\n\
+           ooo run [project_dir]      Start the development server\n\
+           ooo build [project_dir]    Build a standalone deployable package\n\
+           ooo version                Print version\n\
+           ooo help                   Show this help\n\n\
          Production package layout (after build):\n\
            build/<name>/\n\
              <name>          executable (run with ./<name>)\n\
@@ -159,20 +159,20 @@ pub fn print_help() {
 
 pub fn run() {
     let mut argv = env::args();
-    let program = argv.next().unwrap_or_else(|| "toko".to_string());
+    let program = argv.next().unwrap_or_else(|| "ooo".to_string());
     let rest: Vec<String> = argv.collect();
 
     let command = match parse_args(&program, &rest) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("toko: {}", e);
+            eprintln!("ooo: {}", e);
             print_help();
             process::exit(1);
         }
     };
 
     if let Err(e) = execute(command) {
-        eprintln!("toko: {}", e);
+        eprintln!("ooo: {}", e);
         process::exit(1);
     }
 }
@@ -180,12 +180,12 @@ pub fn run() {
 fn execute(command: Command) -> Result<(), Box<dyn std::error::Error>> {
     match command {
         Command::Help => print_help(),
-        Command::Version => println!("toko {}", env!("CARGO_PKG_VERSION")),
+        Command::Version => println!("ooo {}", env!("CARGO_PKG_VERSION")),
         Command::Create { name } => {
             let path = create_project(&name)?;
             println!("Created project at {}", path.display());
             println!("  cd {}", name);
-            println!("  toko run");
+            println!("  ooo run");
         }
         Command::Run { root } => {
             let app = App::load(&root)?;

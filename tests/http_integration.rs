@@ -5,8 +5,8 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
-use toko::http::{Request, Response, Server};
-use toko::App;
+use ooo::http::{Request, Response, Server};
+use ooo::App;
 
 fn free_port() -> u16 {
     TcpListener::bind("127.0.0.1:0")
@@ -55,7 +55,7 @@ fn demo_project_home_static_and_404() {
     let home = http_get(&addr, "/");
     assert!(home.contains("200 OK"));
     assert!(home.contains("Content-Type: text/html; charset=utf-8"));
-    assert!(home.contains("<title>Document</title>"));
+    assert!(home.contains("<title>OOO</title>"));
     assert!(home.contains("<h1>"));
     assert!(!home.contains('Ø'));
 

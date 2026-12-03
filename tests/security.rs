@@ -5,8 +5,8 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
-use toko::http::{Request, Server};
-use toko::App;
+use ooo::http::{Request, Server};
+use ooo::App;
 
 fn free_port() -> u16 {
     TcpListener::bind("127.0.0.1:0")
@@ -106,7 +106,7 @@ fn response_includes_server_header_not_stack_trace() {
     let (addr, server, handle) = spawn_demo();
     let res = raw_exchange(&addr, b"GET /no-such HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
     assert!(res.contains("404"));
-    assert!(res.contains("Server: Toko"));
+    assert!(res.contains("Server: OOO"));
     assert!(!res.to_lowercase().contains("panic"));
     assert!(!res.contains("unwrap"));
     server.stop();

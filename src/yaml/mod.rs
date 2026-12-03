@@ -1,4 +1,4 @@
-//! Minimal YAML subset parser for Toko configuration files.
+//! Minimal YAML subset parser for OOO configuration files.
 //!
 //! Supports: maps, lists, scalars (string / int / float / bool / null),
 //! quoted strings, nested indentation, and `#` comments.

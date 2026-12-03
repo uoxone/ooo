@@ -1,9 +1,9 @@
 ---
-description: Toko core agent rules — zero deps, tests, docs, scaffold shape, performance
+description: OOO core agent rules — zero deps, tests, docs, scaffold shape, performance
 alwaysApply: true
 ---
 
-# Toko
+# OOO
 
 Read and obey root `AGENTS.md` on every task.
 

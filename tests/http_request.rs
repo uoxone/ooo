@@ -1,9 +1,9 @@
 //! HTTP request parsing tests.
 
 use std::io::Cursor;
-use toko::http::{Method, Request};
+use ooo::http::{Method, Request};
 
-fn parse(raw: &str) -> Result<Request, toko::http::RequestError> {
+fn parse(raw: &str) -> Result<Request, ooo::http::RequestError> {
     let mut cursor = Cursor::new(raw.as_bytes());
     Request::from_reader(&mut cursor)
 }

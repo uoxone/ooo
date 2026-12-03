@@ -4,10 +4,10 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
-use toko::cli::build_project;
+use ooo::cli::build_project;
 
-fn toko_bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_toko"))
+fn ooo_bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_ooo"))
 }
 
 #[test]
@@ -16,7 +16,7 @@ fn validate_rejects_incomplete() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let root = std::env::temp_dir().join(format!("toko_build_bad_{}", nanos));
+    let root = std::env::temp_dir().join(format!("ooo_build_bad_{}", nanos));
     fs::create_dir_all(&root).unwrap();
     let err = build_project(&root).unwrap_err();
     assert!(err.message.contains("missing"));
@@ -29,11 +29,11 @@ fn create_and_build_package() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let workspace = std::env::temp_dir().join(format!("toko_cli_{}", nanos));
+    let workspace = std::env::temp_dir().join(format!("ooo_cli_{}", nanos));
     fs::create_dir_all(&workspace).unwrap();
 
     let name = format!("app_{}", nanos);
-    let status = Command::new(toko_bin())
+    let status = Command::new(ooo_bin())
         .current_dir(&workspace)
         .args(["create", "project", &name])
         .status()
@@ -46,9 +46,9 @@ fn create_and_build_package() {
     assert!(project.join("public/css/style.css").is_file());
 
     // Use the test binary as the packaged runtime to avoid a nested release build.
-    let status = Command::new(toko_bin())
+    let status = Command::new(ooo_bin())
         .current_dir(&project)
-        .env("TOKO_RUNTIME_BIN", toko_bin())
+        .env("OOO_RUNTIME_BIN", ooo_bin())
         .args(["build"])
         .status()
         .unwrap();

@@ -1,11 +1,11 @@
-# AGENTS.md — Toko
+# AGENTS.md — OOO
 
 Rules for every AI coding agent (Cursor, Claude, Freebuff, Codex, Windsurf, etc.).
 Follow these before writing or editing code.
 
 ## Mission
 
-Toko is a **high-performance full-stack web framework in pure Rust**.
+OOO is a **high-performance full-stack web framework in pure Rust**.
 
 - Zero external crates / no third-party libraries
 - YAML config, custom HTTP / router / templates / CLI
@@ -14,7 +14,7 @@ Toko is a **high-performance full-stack web framework in pure Rust**.
 ## Hard constraints
 
 1. **No external dependencies.** Keep `Cargo.toml` `[dependencies]` empty. Stdlib + custom code only.
-2. **Do not break the scaffold project shape** used by `toko create project` and app development:
+2. **Do not break the scaffold project shape** used by `ooo create project` and app development:
 
 ```text
 my_project/
@@ -90,9 +90,9 @@ fn mime_from_path(path: &Path) -> &'static str { /* extension match */ }
 
 Keep these commands working and documented:
 
-- `toko create project <name>`
-- `toko run [dir]`
-- `toko build [dir]`
+- `ooo create project <name>`
+- `ooo run [dir]`
+- `ooo build [dir]`
 
 Production layout (directory ≠ binary):
 

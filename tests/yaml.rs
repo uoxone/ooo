@@ -1,6 +1,6 @@
 //! YAML parser tests.
 
-use toko::yaml::{parse, Value};
+use ooo::yaml::{parse, Value};
 
 #[test]
 fn parse_simple_map() {

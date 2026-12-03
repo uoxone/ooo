@@ -10,7 +10,7 @@
         "rust",
         "framework"
       ],
-      "summary": "Toko is a full-stack web framework in pure Rust with zero external crates.",
+      "summary": "OOO is a full-stack web framework in pure Rust with zero external crates.",
       "section": "Start"
     },
     {
@@ -23,7 +23,7 @@
         "cli",
         "setup"
       ],
-      "summary": "Install the Toko CLI with cargo and verify the version.",
+      "summary": "Install the OOO CLI with cargo and verify the version.",
       "section": "Start"
     },
     {
@@ -131,7 +131,7 @@
         "build",
         "commands"
       ],
-      "summary": "toko create, toko run, and toko build commands.",
+      "summary": "ooo create, ooo run, and ooo build commands.",
       "section": "Tools"
     },
     {

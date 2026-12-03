@@ -1,4 +1,4 @@
-# Toko Development Checklist
+# OOO Development Checklist
 
 ## P0 — Core
 - [x] Architecture
@@ -18,9 +18,9 @@
 
 ## P2 — Developer Tools
 - [x] CLI
-- [x] Project Generator (`toko create project`)
-- [x] Run Command (`toko run`)
-- [x] Build Command (`toko build`)
+- [x] Project Generator (`ooo create project`)
+- [x] Run Command (`ooo run`)
+- [x] Build Command (`ooo build`)
 - [x] Standalone Deployment
 
 ## P3 — Quality

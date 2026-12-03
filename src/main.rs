@@ -1,5 +1,5 @@
-//! Toko CLI entry point.
+//! OOO CLI entry point.
 
 fn main() {
-    toko::cli::run();
+    ooo::cli::run();
 }

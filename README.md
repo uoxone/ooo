@@ -1,10 +1,10 @@
 <div align="center">
 
-# Toko
+# OOO
 
 **Full-stack web framework for Rust**
 
-**Docs:** [uoxone.github.io/toko](https://uoxone.github.io/toko/)
+**Docs:** [uoxone.github.io/ooo](https://uoxone.github.io/ooo/)
 
 </div>
 
@@ -13,28 +13,28 @@
 ## 🌿 Install the command
 
 ```bash
-cargo install toko
+cargo install ooo
 ```
 
 ## 🌿 Link the command with github
 
 ```bash
-git clone https://github.com/uoxone/toko.git
-cd toko
+git clone https://github.com/uoxone/ooo.git
+cd ooo
 cargo install --path .
 ```
 
 ## 🌿 Remove
 
 ```bash
-cargo uninstall toko
+cargo uninstall ooo
 ```
 
 ## ✨ Create and run
 
 ```bash
-toko create project mehrashop
-toko run mehrashop
+ooo create project mehrashop
+ooo run mehrashop
 ```
 
 ## 🚀 Git commit guidelines
