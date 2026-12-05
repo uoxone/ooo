@@ -33,8 +33,8 @@ cargo uninstall ooo
 ## ✨ Create and run
 
 ```bash
-ooo create project mehrashop
-ooo run mehrashop
+ooo create project nasa
+ooo run nasa
 ```
 
 ## 🚀 Git commit guidelines

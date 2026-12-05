@@ -46,13 +46,18 @@ fn create_and_build_package() {
     assert!(project.join("public/css/style.css").is_file());
 
     // Use the test binary as the packaged runtime to avoid a nested release build.
-    let status = Command::new(ooo_bin())
+    let output = Command::new(ooo_bin())
         .current_dir(&project)
         .env("OOO_RUNTIME_BIN", ooo_bin())
         .args(["build"])
-        .status()
+        .output()
         .unwrap();
-    assert!(status.success());
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains(&format!("Build succeeded → build/{}", name)),
+        "unexpected build message: {stdout}"
+    );
 
     let package = project.join("build").join(&name);
     assert!(package.join(&name).is_file());

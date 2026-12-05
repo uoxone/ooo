@@ -144,7 +144,7 @@
         "production",
         "executable"
       ],
-      "summary": "Standalone package under build/<name>/ with ./<name>.",
+      "summary": "ooo build prints Build succeeded → build/<name>/; package with ./<name>.",
       "section": "Tools"
     },
     {

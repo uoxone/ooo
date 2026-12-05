@@ -206,13 +206,11 @@ fn execute(command: Command) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::Build { root } => {
             let out = build_project(&root)?;
-            println!("Built package at {}", out.display());
-            let exe_name = out
+            let name = out
                 .file_name()
                 .and_then(|s| s.to_str())
                 .unwrap_or("app");
-            println!("  cd {}", out.display());
-            println!("  ./{}", exe_name);
+            println!("Build succeeded → build/{}", name);
         }
     }
     Ok(())
