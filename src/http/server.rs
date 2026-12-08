@@ -94,13 +94,8 @@ fn handle_connection(mut stream: TcpStream, handler: Handler) {
             Ok(res) => res,
             Err(_) => Response::internal_error(),
         },
-        Err(RequestError { status, message }) => {
-            if status >= 500 {
-                Response::internal_error()
-            } else {
-                Response::text(status, message)
-            }
-        }
+        Err(RequestError { status, .. }) => super::error_page::html(status),
+
     };
 
     if let Err(e) = response.write_to(&mut stream) {

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ status }} {{ reason }} · OOO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0a0a0a;
+      --paper: #eceae4;
+      --paper-2: #e4e1d8;
+      --muted: #5a5a5a;
+      --accent: #d6ff3f;
+      --display: "Archivo Black", "Arial Black", sans-serif;
+      --body: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: var(--ink);
+      font: 14px/1.55 var(--body);
+      background:
+        radial-gradient(rgba(0, 0, 0, 0.035) 0.6px, transparent 0.6px) 0 0 / 3px 3px,
+        linear-gradient(180deg, var(--paper), var(--paper-2));
+    }
+    .page {
+      width: min(420px, 100%);
+      border: 3px solid var(--ink);
+      background: var(--paper);
+    }
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 1rem;
+      background: var(--ink);
+      color: #fff;
+      border-bottom: 3px solid var(--ink);
+    }
+    .mark {
+      font-family: var(--display);
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .issue {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .main { padding: 1.5rem 1.15rem 1.25rem; }
+    .code {
+      margin: 0 0 0.35rem;
+      font: clamp(3.5rem, 18vw, 5.5rem) / 1 var(--display);
+      letter-spacing: -0.04em;
+    }
+    .reason {
+      margin: 0 0 0.85rem;
+      font: 1.15rem var(--display);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .hint { margin: 0 0 1.25rem; color: var(--muted); }
+    .home {
+      display: inline-block;
+      padding: 0.55rem 0.9rem;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="brand">
+      <span class="mark">OOO</span>
+      <span class="issue">Error</span>
+    </div>
+    <div class="main">
+      <p class="code">{{ status }}</p>
+      <p class="reason">{{ reason }}</p>
+      <p class="hint">{{ hint }}</p>
+      <a class="home" href="/">Back home</a>
+    </div>
+  </div>
+</body>
+</html>

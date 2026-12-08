@@ -1,6 +1,7 @@
 //! View system: resolve a view name to a rendered HTML response.
 
 use crate::config::Config;
+use crate::http::error_page;
 use crate::http::Response;
 use crate::template::Engine;
 use std::collections::HashMap;
@@ -28,25 +29,16 @@ impl ViewRenderer {
         ctx: &HashMap<String, String>,
     ) -> Result<Response, Response> {
         let view = self.config.views.get(view_name).ok_or_else(|| {
-            Response::html(
+            error_page::render(
+                &self.engine,
                 500,
-                format!(
-                    "<!DOCTYPE html><html><body><h1>500</h1><p>Unknown view: {}</p></body></html>",
-                    view_name
-                ),
+                &format!("Unknown view: {}", view_name),
             )
         })?;
 
         match self.engine.render(&view.template, ctx) {
             Ok(html) => Ok(Response::html(200, html)),
-            Err(e) => Err(Response::html(
-                500,
-                format!(
-                    "<!DOCTYPE html><html><body><h1>500 Internal Server Error</h1>\
-                     <p>{}</p></body></html>",
-                    crate::template::html_escape(&e.message)
-                ),
-            )),
+            Err(e) => Err(error_page::render(&self.engine, 500, &e.message)),
         }
     }
 

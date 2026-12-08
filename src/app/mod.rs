@@ -1,6 +1,7 @@
 //! Application wiring: config + router + views + static files.
 
 use crate::config::Config;
+use crate::http::error_page;
 use crate::http::{Method, Request, Response, Server};
 use crate::router::Router;
 use crate::static_files::StaticServer;
@@ -36,7 +37,8 @@ impl App {
         match req.method {
             Method::Get | Method::Head | Method::Post => {}
             _ => {
-                return Response::text(405, "Method Not Allowed").header("Allow", "GET, HEAD, POST");
+                return error_page::render(self.views.engine(), 405, "")
+                    .header("Allow", "GET, HEAD, POST");
             }
         }
 
@@ -48,15 +50,7 @@ impl App {
                     }
                     res
                 }
-                Err(e) => {
-                    if e.status == 404 {
-                        Response::not_found()
-                    } else if e.status >= 500 {
-                        Response::internal_error()
-                    } else {
-                        Response::text(e.status, e.message)
-                    }
-                }
+                Err(e) => error_page::render(self.views.engine(), e.status, &e.message),
             };
         }
 
@@ -73,7 +67,7 @@ impl App {
                     Err(err_res) => err_res,
                 }
             }
-            None => Response::not_found(),
+            None => error_page::render(self.views.engine(), 404, ""),
         }
     }
 

@@ -14,7 +14,7 @@
 - [x] Template Engine
 - [x] Static Files
 - [x] MIME Types
-- [x] Error Handling
+- [x] Error Handling (built-in pages + `template/errors/`)
 
 ## P2 — Developer Tools
 - [x] CLI

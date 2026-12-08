@@ -58,17 +58,15 @@ impl Response {
     }
 
     pub fn not_found() -> Self {
-        Self::html(
-            404,
-            "<!DOCTYPE html><html><body><h1>404 Not Found</h1></body></html>",
-        )
+        super::error_page::html(404)
+    }
+
+    pub fn forbidden() -> Self {
+        super::error_page::html(403)
     }
 
     pub fn internal_error() -> Self {
-        Self::html(
-            500,
-            "<!DOCTYPE html><html><body><h1>500 Internal Server Error</h1></body></html>",
-        )
+        super::error_page::html(500)
     }
 
     pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
@@ -128,7 +126,7 @@ impl fmt::Display for Response {
     }
 }
 
-fn reason_phrase(status: u16) -> &'static str {
+pub(crate) fn reason_phrase(status: u16) -> &'static str {
     match status {
         200 => "OK",
         201 => "Created",

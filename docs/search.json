@@ -121,6 +121,20 @@
       "section": "Guide"
     },
     {
+      "id": "errors",
+      "title": "Error pages",
+      "href": "errors.html",
+      "tags": [
+        "404",
+        "403",
+        "500",
+        "errors",
+        "templates"
+      ],
+      "summary": "Built-in src/http/error.html; override with template/errors/{status}.html.",
+      "section": "Guide"
+    },
+    {
       "id": "cli",
       "title": "CLI",
       "href": "cli.html",
