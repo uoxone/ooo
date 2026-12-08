@@ -148,6 +148,21 @@
       "section": "Tools"
     },
     {
+      "id": "deploy",
+      "title": "Deploy server",
+      "href": "deploy.html",
+      "tags": [
+        "deploy",
+        "server",
+        "pm2",
+        "systemd",
+        "nginx",
+        "production"
+      ],
+      "summary": "Build with ooo build, copy the package, run with systemd, PM2, or a reverse proxy.",
+      "section": "Tools"
+    },
+    {
       "id": "security",
       "title": "Security",
       "href": "security.html",

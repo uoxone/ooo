@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deploy server · OOO Docs</title>
+  <meta name="description" content="OOO docs — build a production package and run it on a server with systemd, PM2, or a reverse proxy">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="deploy">
+  <div class="shell">
+    <header class="mast">
+      <a class="logo" href="index.html">
+        <span class="mark">OOO</span>
+        <span class="issue">V : 0.0.1</span>
+      </a>
+      <div class="head">OOO Docs</div>
+      <button class="menu" id="menu" type="button">Menu</button>
+      <button class="searchbtn" data-search type="button">Search <span class="arrow">↗</span></button>
+    </header>
+
+    <div class="body">
+    <aside class="side" id="side">
+
+      <div class="group">
+        <p class="label">Start</p>
+        <div class="nav">
+          <a href="index.html" data-id="intro">Introduction</a>
+          <a href="install.html" data-id="install">Install</a>
+          <a href="quickstart.html" data-id="quickstart">Quick start</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Guide</p>
+        <div class="nav">
+          <a href="structure.html" data-id="structure">Project structure</a>
+          <a href="config.html" data-id="config">Configuration</a>
+          <a href="url.html" data-id="url">URLs</a>
+          <a href="view.html" data-id="view">Views</a>
+          <a href="templates.html" data-id="templates">Templates</a>
+          <a href="static.html" data-id="static">Static files</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Tools</p>
+        <div class="nav">
+          <a href="cli.html" data-id="cli">CLI</a>
+          <a href="build.html" data-id="build">Production build</a>
+          <a href="deploy.html" data-id="deploy" class="active">Deploy server</a>
+        </div>
+      </div>
+      <div class="group">
+        <p class="label">Quality</p>
+        <div class="nav">
+          <a href="security.html" data-id="security">Security</a>
+          <a href="perf.html" data-id="perf">Performance</a>
+          <a href="agents.html" data-id="agents">Agents</a>
+        </div>
+      </div>
+
+      <div class="hint">
+        Press <kbd>Ctrl</kbd> <kbd>K</kbd> — search titles &amp; tags.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="top">
+        <div class="crumb">Tools / Deploy server</div>
+        <div class="tags"><span class="tag">deploy</span><span class="tag">server</span><span class="tag">pm2</span><span class="tag">systemd</span><span class="tag">nginx</span><span class="tag">production</span></div>
+      </div>
+      <article class="article">
+
+      <h1>Deploy server</h1>
+      <p>Build a self-contained package locally, copy it to the server, and keep the process alive. No Rust toolchain is required on the server.</p>
+
+      <h2>1. Prepare config for production</h2>
+      <p>Before building, set the listen address in <code>config.yml</code> so the process accepts remote traffic:</p>
+      <pre><code>server:
+  host: "0.0.0.0"
+  port: 8000</code></pre>
+      <p>Use <code>127.0.0.1</code> only when a reverse proxy on the same machine talks to OOO. See <a href="config.html">Configuration</a>.</p>
+
+      <h2>2. Build the package</h2>
+      <p>From the project directory (or pass the path):</p>
+      <pre><code>ooo build
+# or
+ooo build /path/to/my_project</code></pre>
+      <p>On success:</p>
+      <pre><code>Build succeeded → build/&lt;name&gt;</code></pre>
+      <p>Layout (directory ≠ executable name alone):</p>
+      <pre><code>build/&lt;name&gt;/
+├── &lt;name&gt;       # executable → ./&lt;name&gt;
+├── config.yml
+├── urls.yml
+├── view.yml
+├── template/
+├── public/
+└── README.txt</code></pre>
+      <p>Details: <a href="build.html">Production build</a>.</p>
+
+      <h2>3. Copy to the server</h2>
+      <p>Ship the whole folder. Example with <code>scp</code>:</p>
+      <pre><code>scp -r build/my_project user@server:/opt/my_project</code></pre>
+      <p>Or <code>rsync</code>:</p>
+      <pre><code>rsync -av --delete build/my_project/ user@server:/opt/my_project/</code></pre>
+      <p>On the server, make sure the binary is executable:</p>
+      <pre><code>chmod +x /opt/my_project/my_project</code></pre>
+      <p>Binary and YAML must stay together. The process reads <code>config.yml</code>, <code>urls.yml</code>, <code>view.yml</code>, <code>template/</code>, and <code>public/</code> from the current working directory.</p>
+
+      <h2>4. Smoke-test by hand</h2>
+      <pre><code>cd /opt/my_project
+./my_project</code></pre>
+      <p>Open <code>http://SERVER_IP:8000</code> (or your chosen port). Stop with <kbd>Ctrl</kbd>+<kbd>C</kbd> when done.</p>
+      <p>A production binary with no args runs the server in the current directory — same as documented under <a href="cli.html">CLI</a>.</p>
+
+      <h2>5. Keep it running</h2>
+      <p>Prefer <strong>systemd</strong> for a native binary on Linux. <strong>PM2</strong> also works if you already use it for other apps.</p>
+
+      <h3>Option A — systemd (recommended)</h3>
+      <p>Create <code>/etc/systemd/system/my_project.service</code>:</p>
+      <pre><code>[Unit]
+Description=OOO my_project
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/my_project
+ExecStart=/opt/my_project/my_project
+Restart=on-failure
+RestartSec=3
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+      <p>Adjust <code>User</code>/<code>Group</code> and paths for your host. Then:</p>
+      <pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now my_project
+sudo systemctl status my_project</code></pre>
+      <p>Logs:</p>
+      <pre><code>journalctl -u my_project -f</code></pre>
+
+      <h3>Option B — PM2</h3>
+      <p>PM2 can supervise a native executable (not only Node). From the package directory:</p>
+      <pre><code>cd /opt/my_project
+pm2 start ./my_project --name my_project
+pm2 save
+pm2 startup</code></pre>
+      <p>Useful commands:</p>
+      <pre><code>pm2 status
+pm2 logs my_project
+pm2 restart my_project
+pm2 stop my_project</code></pre>
+      <p><code>Working directory</code> matters: start PM2 from the package folder, or set <code>cwd</code> in an ecosystem file so YAML and <code>public/</code> resolve correctly:</p>
+      <pre><code>// ecosystem.config.cjs
+module.exports = {
+  apps: [{
+    name: "my_project",
+    script: "./my_project",
+    cwd: "/opt/my_project",
+    instances: 1,
+    autorestart: true,
+  }],
+};</code></pre>
+      <pre><code>pm2 start ecosystem.config.cjs
+pm2 save</code></pre>
+
+      <h3>Option C — screen / tmux (quick / temporary)</h3>
+      <pre><code>cd /opt/my_project
+tmux new -s ooo
+./my_project
+# Detach: Ctrl+b then d</code></pre>
+      <p>Fine for a short test. Prefer systemd or PM2 for real deployments.</p>
+
+      <h2>6. Reverse proxy (optional)</h2>
+      <p>Put Nginx (or Caddy) in front for TLS and a public hostname. Example Nginx → OOO on localhost:</p>
+      <pre><code>server {
+  listen 80;
+  server_name example.com;
+
+  location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+}</code></pre>
+      <p>In that setup, keep OOO on <code>host: "127.0.0.1"</code> and open only port 80/443 publicly.</p>
+
+      <h2>Redeploy</h2>
+      <ol>
+        <li>Build again: <code>ooo build</code></li>
+        <li>Sync <code>build/&lt;name&gt;/</code> to the server</li>
+        <li>Restart the process: <code>systemctl restart my_project</code> or <code>pm2 restart my_project</code></li>
+      </ol>
+
+      <h2>Checklist</h2>
+      <ul>
+        <li><code>host</code> / <code>port</code> match how you expose the app</li>
+        <li>Whole package folder copied (binary + YAML + <code>template/</code> + <code>public/</code>)</li>
+        <li><code>WorkingDirectory</code> / PM2 <code>cwd</code> is the package root</li>
+        <li>Firewall allows the public port (or only 80/443 with a proxy)</li>
+        <li>Process manager enabled so the app starts after reboot</li>
+      </ul>
+
+      </article>
+    </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="panel">
+      <div class="bar">
+        <input id="overlay-input" type="search" placeholder="Search pages & tags…" autocomplete="off">
+        <span class="esc">ESC</span>
+      </div>
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+  <script src="assets/search.js"></script>
+</body>
+</html>
