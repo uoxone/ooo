@@ -15,6 +15,7 @@
 - [x] Static Files
 - [x] MIME Types
 - [x] Error Handling (built-in pages + `template/errors/`)
+- [x] Buffered HTTP/1.1 parse (no per-byte reads) + keep-alive
 
 ## P2 — Developer Tools
 - [x] CLI

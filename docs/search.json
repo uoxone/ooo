@@ -63,7 +63,7 @@
         "static",
         "template"
       ],
-      "summary": "YAML settings for host, port, static files, and templates.",
+      "summary": "YAML subset for host, port, static files, and templates; parsed once at startup.",
       "section": "Guide"
     },
     {
@@ -186,7 +186,7 @@
         "validation",
         "headers"
       ],
-      "summary": "Path traversal protection and request validation.",
+      "summary": "Path traversal protection, header limits, and request validation.",
       "section": "Quality"
     },
     {
@@ -200,7 +200,7 @@
         "latency",
         "cache"
       ],
-      "summary": "Caching, concurrency, and the local perf harness.",
+      "summary": "Buffered HTTP parse, keep-alive, caching, and the local perf harness.",
       "section": "Quality"
     },
     {

@@ -86,7 +86,7 @@ fn rejects_malformed_and_oversized_requests() {
     let bad_line = raw_exchange(&addr, b"GARBAGE\r\n\r\n");
     assert!(bad_line.contains("400"));
 
-    let null_uri = raw_exchange(&addr, b"GET /x\x00y HTTP/1.1\r\nHost: x\r\n\r\n");
+    let null_uri = raw_exchange(&addr, b"GET /x\x00y HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
     assert!(null_uri.contains("400"));
 
     let mut huge = String::from("GET / HTTP/1.1\r\nHost: x\r\n");

@@ -77,18 +77,28 @@ impl Response {
     }
 
     pub fn set_body(&mut self, body: Vec<u8>) {
-        self.headers.retain(|(k, _)| !k.eq_ignore_ascii_case("Content-Length"));
+        self.headers
+            .retain(|(k, _)| !k.eq_ignore_ascii_case("Content-Length"));
         self.headers
             .push(("Content-Length".into(), body.len().to_string()));
         self.body = body;
     }
 
+    pub fn set_connection(&mut self, keep_alive: bool) {
+        self.headers
+            .retain(|(k, _)| !k.eq_ignore_ascii_case("Connection"));
+        self.headers.push((
+            "Connection".into(),
+            if keep_alive {
+                "keep-alive".into()
+            } else {
+                "close".into()
+            },
+        ));
+    }
+
     pub fn write_to<W: Write>(&self, writer: &mut W) -> io::Result<()> {
-        write!(
-            writer,
-            "HTTP/1.1 {} {}\r\n",
-            self.status, self.reason
-        )?;
+        write!(writer, "HTTP/1.1 {} {}\r\n", self.status, self.reason)?;
         let mut has_connection = false;
         let mut has_server = false;
         let mut has_content_length = false;

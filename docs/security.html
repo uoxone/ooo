@@ -78,6 +78,8 @@
       <ul>
         <li>Path traversal protection for static files & templates</li>
         <li>HTTP request validation (method, URI, headers, body size)</li>
+        <li>Header size and count limits (64&nbsp;KiB / 100 headers)</li>
+        <li><code>Transfer-Encoding: chunked</code> is rejected (501) until a complete decoder exists</li>
         <li>Safe file joins under configured roots</li>
         <li>Correct response headers</li>
       </ul>

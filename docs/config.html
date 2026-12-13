@@ -87,7 +87,7 @@ static:
 
 template:
   dir: "template"</code></pre>
-      <p>Parsed once at startup and kept in memory for the process lifetime.</p>
+      <p>Parsed once at startup and kept in memory for the process lifetime. The built-in parser is a YAML subset: maps, lists, scalars, quotes, indentation, and <code>#</code> comments. Anchors, tags, and merge keys are not supported — put those in a crate later if an app needs them.</p>
 
       </article>
     </main>

@@ -1,4 +1,4 @@
-//! HTTP request parsing with validation against malformed input.
+//! HTTP/1.1 request parsing from a buffered reader.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -78,6 +78,13 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+fn err(message: impl Into<String>, status: u16) -> Error {
+    Error {
+        message: message.into(),
+        status,
+    }
+}
+
 impl Request {
     pub fn from_stream(stream: &TcpStream) -> Result<Request, Error> {
         let mut reader = BufReader::new(stream);
@@ -85,141 +92,187 @@ impl Request {
     }
 
     pub fn from_reader<R: BufRead>(reader: &mut R) -> Result<Request, Error> {
-        let mut request_line = String::new();
-        read_limited_line(reader, &mut request_line, MAX_URI_LEN + 32)?;
-        if request_line.is_empty() {
-            return Err(Error {
-                message: "empty request".into(),
-                status: 400,
-            });
+        let mut scratch = Vec::with_capacity(512);
+        Self::from_reader_buf(reader, &mut scratch)?.ok_or_else(|| err("empty request", 400))
+    }
+
+    /// `Ok(None)` means the peer closed before sending a request.
+    pub(crate) fn from_reader_buf<R: BufRead>(
+        reader: &mut R,
+        scratch: &mut Vec<u8>,
+    ) -> Result<Option<Request>, Error> {
+        if !read_headers(reader, scratch, MAX_HEADER_SIZE)? {
+            return Ok(None);
         }
 
-        let (method, target, version) = parse_request_line(&request_line)?;
+        let line_end = find_line_end(scratch).ok_or_else(|| err("empty request", 400))?;
+        let request_line = &scratch[..line_end];
+        let rest = skip_eol(&scratch[line_end..]);
+
+        let (method, target, version) = parse_request_line(request_line)?;
         let (path, query) = split_target(target)?;
+        let headers = parse_headers(rest)?;
 
-        let mut headers = HashMap::new();
-        let mut header_bytes = 0usize;
-
-        loop {
-            let mut line = String::new();
-            read_limited_line(reader, &mut line, MAX_HEADER_SIZE)?;
-            if line.is_empty() {
-                break;
+        if let Some(te) = headers.get("transfer-encoding") {
+            if !te.eq_ignore_ascii_case("identity") {
+                return Err(err(
+                    "transfer encodings other than identity are not supported",
+                    501,
+                ));
             }
-            header_bytes += line.len() + 2;
-            if header_bytes > MAX_HEADER_SIZE {
-                return Err(Error {
-                    message: "headers too large".into(),
-                    status: 431,
-                });
-            }
-            if headers.len() >= MAX_HEADERS {
-                return Err(Error {
-                    message: "too many headers".into(),
-                    status: 431,
-                });
-            }
-            let (name, value) = parse_header(&line)?;
-            headers.insert(name, value);
         }
 
         let body = read_body(reader, &headers)?;
-
-        Ok(Request {
+        Ok(Some(Request {
             method,
             path,
             query,
             version,
             headers,
             body,
-        })
+        }))
     }
 
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers.get(&name.to_ascii_lowercase()).map(|s| s.as_str())
+        self.headers
+            .get(&name.to_ascii_lowercase())
+            .map(|s| s.as_str())
+    }
+
+    pub fn keep_alive(&self) -> bool {
+        match self.header("connection") {
+            Some(v) if v.eq_ignore_ascii_case("close") => false,
+            Some(v) if v.eq_ignore_ascii_case("keep-alive") => true,
+            _ => self.version == "HTTP/1.1",
+        }
     }
 }
 
-fn read_limited_line<R: BufRead>(
-    reader: &mut R,
-    buf: &mut String,
-    max: usize,
-) -> Result<(), Error> {
+fn read_headers<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>, max: usize) -> Result<bool, Error> {
     buf.clear();
-    let mut total = 0usize;
     loop {
-        let mut byte = [0u8; 1];
-        match io::Read::read(reader, &mut byte) {
-            Ok(0) => break,
-            Ok(_) => {
-                total += 1;
-                if total > max {
-                    return Err(Error {
-                        message: "line too long".into(),
-                        status: 414,
-                    });
+        let incoming = reader
+            .fill_buf()
+            .map_err(|e| err(format!("read error: {}", e), 400))?;
+        if incoming.is_empty() {
+            return if buf.is_empty() {
+                Ok(false)
+            } else {
+                Err(err("unexpected eof", 400))
+            };
+        }
+        match terminator_in(buf, incoming) {
+            Some(n) => {
+                if buf.len() + n > max {
+                    return Err(err("headers too large", 431));
                 }
-                if byte[0] == b'\n' {
-                    break;
-                }
-                if byte[0] != b'\r' {
-                    buf.push(byte[0] as char);
-                }
+                buf.extend_from_slice(&incoming[..n]);
+                reader.consume(n);
+                return Ok(true);
             }
-            Err(e) => {
-                return Err(Error {
-                    message: format!("read error: {}", e),
-                    status: 400,
-                });
+            None => {
+                if buf.len() + incoming.len() > max {
+                    return Err(err("headers too large", 431));
+                }
+                let n = incoming.len();
+                buf.extend_from_slice(incoming);
+                reader.consume(n);
             }
         }
     }
-    Ok(())
 }
 
-fn parse_request_line(line: &str) -> Result<(Method, &str, String), Error> {
-    let mut parts = line.split_whitespace();
-    let method_s = parts.next().ok_or_else(|| Error {
-        message: "missing method".into(),
-        status: 400,
-    })?;
-    let target = parts.next().ok_or_else(|| Error {
-        message: "missing request target".into(),
-        status: 400,
-    })?;
-    let version = parts.next().ok_or_else(|| Error {
-        message: "missing HTTP version".into(),
-        status: 400,
-    })?;
-    if parts.next().is_some() {
-        return Err(Error {
-            message: "malformed request line".into(),
-            status: 400,
-        });
+fn header_block_end(buf: &[u8]) -> Option<usize> {
+    buf.windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .map(|i| i + 4)
+        .or_else(|| buf.windows(2).position(|w| w == b"\n\n").map(|i| i + 2))
+}
+
+/// How many bytes of `next` finish the header block, including overlap with `prefix`.
+fn terminator_in(prefix: &[u8], next: &[u8]) -> Option<usize> {
+    let overlap = prefix.len().min(3);
+    let mut edge = [0u8; 7];
+    let mut n = 0;
+    for &b in &prefix[prefix.len() - overlap..] {
+        edge[n] = b;
+        n += 1;
     }
-    if !version.starts_with("HTTP/") {
-        return Err(Error {
-            message: "invalid HTTP version".into(),
-            status: 400,
-        });
+    let extra = next.len().min(4);
+    edge[n..n + extra].copy_from_slice(&next[..extra]);
+    n += extra;
+    if let Some(end) = header_block_end(&edge[..n]) {
+        let from_next = end.saturating_sub(overlap);
+        if from_next > 0 && from_next <= extra {
+            return Some(from_next);
+        }
+        if from_next == 0 && header_block_end(prefix).is_some() {
+            return Some(0);
+        }
     }
-    let method = Method::parse(method_s).ok_or_else(|| Error {
-        message: format!("unsupported method: {}", method_s),
-        status: 405,
-    })?;
-    if target.len() > MAX_URI_LEN {
-        return Err(Error {
-            message: "URI too long".into(),
-            status: 414,
-        });
+    header_block_end(next)
+}
+
+fn find_line_end(buf: &[u8]) -> Option<usize> {
+    buf.iter().position(|&b| b == b'\n' || b == b'\r')
+}
+
+fn skip_eol(buf: &[u8]) -> &[u8] {
+    if buf.starts_with(b"\r\n") {
+        &buf[2..]
+    } else if buf.starts_with(b"\n") || buf.starts_with(b"\r") {
+        &buf[1..]
+    } else {
+        buf
     }
-    // Reject obvious control characters in the target
-    if target.bytes().any(|b| b < 0x20 || b == 0x7f) {
-        return Err(Error {
-            message: "invalid characters in URI".into(),
-            status: 400,
-        });
+}
+
+fn parse_headers(mut cursor: &[u8]) -> Result<HashMap<String, String>, Error> {
+    let mut headers = HashMap::new();
+    loop {
+        if cursor.is_empty() || cursor == b"\r\n" || cursor == b"\n" {
+            break;
+        }
+        let eol = find_line_end(cursor).ok_or_else(|| err("malformed header", 400))?;
+        let line = &cursor[..eol];
+        if line.is_empty() {
+            break;
+        }
+        if headers.len() >= MAX_HEADERS {
+            return Err(err("too many headers", 431));
+        }
+        let (name, value) = parse_header(line)?;
+        headers.insert(name, value);
+        cursor = skip_eol(&cursor[eol..]);
     }
+    Ok(headers)
+}
+
+fn parse_request_line(line: &[u8]) -> Result<(Method, &str, String), Error> {
+    let mut it = line.split(|&b| b == b' ').filter(|p| !p.is_empty());
+    let method_b = it.next().ok_or_else(|| err("missing method", 400))?;
+    let target_b = it
+        .next()
+        .ok_or_else(|| err("missing request target", 400))?;
+    let version_b = it.next().ok_or_else(|| err("missing HTTP version", 400))?;
+    if it.next().is_some() {
+        return Err(err("malformed request line", 400));
+    }
+    if !version_b.starts_with(b"HTTP/") {
+        return Err(err("invalid HTTP version", 400));
+    }
+    let method_s = std::str::from_utf8(method_b).unwrap_or("");
+    let method = Method::parse(method_s)
+        .ok_or_else(|| err(format!("unsupported method: {}", method_s), 405))?;
+    if target_b.len() > MAX_URI_LEN {
+        return Err(err("URI too long", 414));
+    }
+    if target_b.iter().any(|&b| b < 0x20 || b == 0x7f) {
+        return Err(err("invalid characters in URI", 400));
+    }
+    let target =
+        std::str::from_utf8(target_b).map_err(|_| err("invalid characters in URI", 400))?;
+    let version = std::str::from_utf8(version_b).map_err(|_| err("invalid HTTP version", 400))?;
     Ok((method, target, version.to_string()))
 }
 
@@ -227,15 +280,10 @@ fn split_target(target: &str) -> Result<(String, String), Error> {
     if target.starts_with('*') {
         return Ok((target.to_string(), String::new()));
     }
-    // Absolute-form or origin-form; strip scheme/host if present
     let path_and_query = if let Some(rest) = target.strip_prefix("http://") {
-        rest.find('/')
-            .map(|i| &rest[i..])
-            .unwrap_or("/")
+        rest.find('/').map(|i| &rest[i..]).unwrap_or("/")
     } else if let Some(rest) = target.strip_prefix("https://") {
-        rest.find('/')
-            .map(|i| &rest[i..])
-            .unwrap_or("/")
+        rest.find('/').map(|i| &rest[i..]).unwrap_or("/")
     } else {
         target
     };
@@ -250,20 +298,35 @@ fn split_target(target: &str) -> Result<(String, String), Error> {
     }
 }
 
-fn parse_header(line: &str) -> Result<(String, String), Error> {
-    let colon = line.find(':').ok_or_else(|| Error {
-        message: "malformed header".into(),
-        status: 400,
-    })?;
-    let name = line[..colon].trim();
-    let value = line[colon + 1..].trim();
-    if name.is_empty() || name.bytes().any(|b| !(b.is_ascii_alphanumeric() || b == b'-')) {
-        return Err(Error {
-            message: "invalid header name".into(),
-            status: 400,
-        });
+fn parse_header(line: &[u8]) -> Result<(String, String), Error> {
+    let colon = line
+        .iter()
+        .position(|&b| b == b':')
+        .ok_or_else(|| err("malformed header", 400))?;
+    let name = trim_ascii(&line[..colon]);
+    let value = trim_ascii(&line[colon + 1..]);
+    if name.is_empty()
+        || name
+            .iter()
+            .any(|&b| !(b.is_ascii_alphanumeric() || b == b'-'))
+    {
+        return Err(err("invalid header name", 400));
     }
+    let name = std::str::from_utf8(name).map_err(|_| err("invalid header name", 400))?;
+    let value = std::str::from_utf8(value).map_err(|_| err("malformed header", 400))?;
     Ok((name.to_ascii_lowercase(), value.to_string()))
+}
+
+fn trim_ascii(s: &[u8]) -> &[u8] {
+    let mut start = 0;
+    let mut end = s.len();
+    while start < end && s[start].is_ascii_whitespace() {
+        start += 1;
+    }
+    while end > start && s[end - 1].is_ascii_whitespace() {
+        end -= 1;
+    }
+    &s[start..end]
 }
 
 fn read_body<R: BufRead>(
@@ -271,22 +334,19 @@ fn read_body<R: BufRead>(
     headers: &HashMap<String, String>,
 ) -> Result<Vec<u8>, Error> {
     let len = match headers.get("content-length") {
-        Some(v) => v.parse::<usize>().map_err(|_| Error {
-            message: "invalid Content-Length".into(),
-            status: 400,
-        })?,
+        Some(v) => v
+            .parse::<usize>()
+            .map_err(|_| err("invalid Content-Length", 400))?,
         None => return Ok(Vec::new()),
     };
     if len > MAX_BODY_SIZE {
-        return Err(Error {
-            message: "body too large".into(),
-            status: 413,
-        });
+        return Err(err("body too large", 413));
+    }
+    if len == 0 {
+        return Ok(Vec::new());
     }
     let mut body = vec![0u8; len];
-    io::Read::read_exact(reader, &mut body).map_err(|e| Error {
-        message: format!("failed to read body: {}", e),
-        status: 400,
-    })?;
+    io::Read::read_exact(reader, &mut body)
+        .map_err(|e| err(format!("failed to read body: {}", e), 400))?;
     Ok(body)
 }
