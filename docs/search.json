@@ -49,7 +49,7 @@
         "files",
         "folders"
       ],
-      "summary": "config.yml, urls.yml, view.yml, template/, and public/.",
+      "summary": "config.yml, urls.yml, view.yml, template/, and public/; optional locale/.",
       "section": "Guide"
     },
     {
@@ -63,7 +63,7 @@
         "static",
         "template"
       ],
-      "summary": "YAML subset for host, port, static files, and templates; parsed once at startup.",
+      "summary": "YAML subset for host, port, static files, templates, and optional i18n; parsed once at startup.",
       "section": "Guide"
     },
     {
@@ -103,7 +103,7 @@
         "extends",
         "block"
       ],
-      "summary": "Variables, includes, and Django-style extends/block inheritance.",
+      "summary": "Variables, includes, {% t %} translations, and Django-style extends/block inheritance.",
       "section": "Guide"
     },
     {
@@ -118,6 +118,21 @@
         "public"
       ],
       "summary": "Serve CSS, JS, and images from the public directory.",
+      "section": "Guide"
+    },
+    {
+      "id": "i18n",
+      "title": "Internationalization",
+      "href": "i18n.html",
+      "tags": [
+        "i18n",
+        "locale",
+        "translation",
+        "yaml",
+        "rtl",
+        "lang"
+      ],
+      "summary": "Optional YAML locales, {% t %} tag, /en /fa path prefixes, RTL dir.",
       "section": "Guide"
     },
     {

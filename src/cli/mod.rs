@@ -165,7 +165,8 @@ pub fn print_help() {
              urls.yml\n\
              view.yml\n\
              template/\n\
-             public/\n"
+             public/\n\
+             locale/         optional i18n YAML\n"
     );
 }
 

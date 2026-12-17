@@ -1,4 +1,4 @@
-//! HTML template engine: variables, includes, and Django-style inheritance.
+//! HTML template engine: variables, includes, i18n, and Django-style inheritance.
 //!
 //! Syntax:
 //! - `{{ name }}` — HTML-escaped variable
@@ -6,7 +6,9 @@
 //! - `{% include "file.html" %}` — include another template
 //! - `{% extends "base.html" %}` — inherit from a parent (must be first tag)
 //! - `{% block name %}…{% endblock %}` — overridable region
+//! - `{% t "key" %}` — HTML-escaped translation for the active locale
 
+use crate::i18n::Catalog;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -31,6 +33,7 @@ enum Part {
     Var { name: String, raw: bool },
     Include(String),
     Block { name: String, body: Vec<Part> },
+    Trans(String),
 }
 
 #[derive(Debug, Clone)]
@@ -50,6 +53,7 @@ impl Compiled {
 pub struct Engine {
     root: PathBuf,
     cache: RwLock<HashMap<String, Arc<Compiled>>>,
+    catalog: Arc<Catalog>,
 }
 
 impl Engine {
@@ -57,7 +61,21 @@ impl Engine {
         Self {
             root: root.into(),
             cache: RwLock::new(HashMap::new()),
+            catalog: Arc::new(Catalog::empty("en")),
         }
+    }
+
+    pub fn with_catalog(mut self, catalog: Catalog) -> Self {
+        self.catalog = Arc::new(catalog);
+        self
+    }
+
+    pub fn set_catalog(&mut self, catalog: Catalog) {
+        self.catalog = Arc::new(catalog);
+    }
+
+    pub fn catalog(&self) -> &Catalog {
+        &self.catalog
     }
 
     pub fn root(&self) -> &Path {
@@ -92,7 +110,16 @@ impl Engine {
     }
 
     pub fn render(&self, name: &str, ctx: &HashMap<String, String>) -> Result<String, Error> {
-        self.render_chain(name, ctx, HashMap::new(), &mut Vec::new())
+        self.render_in(name, ctx, self.catalog.default_locale())
+    }
+
+    pub fn render_in(
+        &self,
+        name: &str,
+        ctx: &HashMap<String, String>,
+        locale: &str,
+    ) -> Result<String, Error> {
+        self.render_chain(name, ctx, locale, HashMap::new(), &mut Vec::new())
     }
 
     pub fn render_string(
@@ -100,12 +127,21 @@ impl Engine {
         source: &str,
         ctx: &HashMap<String, String>,
     ) -> Result<String, Error> {
+        self.render_string_in(source, ctx, self.catalog.default_locale())
+    }
+
+    pub fn render_string_in(
+        &self,
+        source: &str,
+        ctx: &HashMap<String, String>,
+        locale: &str,
+    ) -> Result<String, Error> {
         let compiled = compile_source(source)?;
         let mut blocks = HashMap::new();
         compiled.collect_blocks(&mut blocks);
         match &compiled.extends {
-            Some(parent) => self.render_chain(parent, ctx, blocks, &mut Vec::new()),
-            None => render_parts(&compiled.parts, ctx, self, &blocks),
+            Some(parent) => self.render_chain(parent, ctx, locale, blocks, &mut Vec::new()),
+            None => render_parts(&compiled.parts, ctx, self, &blocks, locale),
         }
     }
 
@@ -113,6 +149,7 @@ impl Engine {
         &self,
         name: &str,
         ctx: &HashMap<String, String>,
+        locale: &str,
         mut blocks: HashMap<String, Vec<Part>>,
         stack: &mut Vec<String>,
     ) -> Result<String, Error> {
@@ -125,8 +162,8 @@ impl Engine {
         let compiled = self.get(name)?;
         compiled.collect_blocks(&mut blocks);
         match &compiled.extends {
-            Some(parent) => self.render_chain(parent, ctx, blocks, stack),
-            None => render_parts(&compiled.parts, ctx, self, &blocks),
+            Some(parent) => self.render_chain(parent, ctx, locale, blocks, stack),
+            None => render_parts(&compiled.parts, ctx, self, &blocks, locale),
         }
     }
 }
@@ -145,6 +182,7 @@ fn render_parts(
     ctx: &HashMap<String, String>,
     engine: &Engine,
     blocks: &HashMap<String, Vec<Part>>,
+    locale: &str,
 ) -> Result<String, Error> {
     let mut out = String::new();
     for part in parts {
@@ -159,11 +197,15 @@ fn render_parts(
                 }
             }
             Part::Include(name) => {
-                out.push_str(&engine.render(name, ctx)?);
+                out.push_str(&engine.render_in(name, ctx, locale)?);
             }
             Part::Block { name, body } => {
                 let use_body = blocks.get(name).map(|b| b.as_slice()).unwrap_or(body);
-                out.push_str(&render_parts(use_body, ctx, engine, blocks)?);
+                out.push_str(&render_parts(use_body, ctx, engine, blocks, locale)?);
+            }
+            Part::Trans(key) => {
+                let msg = engine.catalog.translate(locale, key, ctx);
+                out.push_str(&html_escape(&msg));
             }
         }
     }
@@ -391,6 +433,27 @@ fn parse_tag(
             })?;
             *seen_tag = true;
             push_part(stack, Part::Include(name.to_string()));
+            Ok(())
+        }
+        "t" => {
+            let arg = words.next().ok_or_else(|| Error {
+                message: "t requires a message key".into(),
+            })?;
+            if words.next().is_some() {
+                return Err(Error {
+                    message: "t takes exactly one argument".into(),
+                });
+            }
+            let key = strip_quotes(arg).ok_or_else(|| Error {
+                message: "t key must be a quoted string".into(),
+            })?;
+            if key.is_empty() {
+                return Err(Error {
+                    message: "empty translation key".into(),
+                });
+            }
+            *seen_tag = true;
+            push_part(stack, Part::Trans(key.to_string()));
             Ok(())
         }
         other => Err(Error {

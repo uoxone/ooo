@@ -21,6 +21,7 @@ my_project/
 ├── config.yml
 ├── urls.yml
 ├── view.yml
+├── locale/          # optional i18n YAML
 ├── template/
 │   └── home.html
 ├── public/
@@ -28,7 +29,7 @@ my_project/
 │   ├── js/
 │   └── images/
 └── src/
-    └── main.rs
+ └── main.rs
 ```
 
 3. **Short, clean, standard Rust.** Small modules, clear names, no clever abstractions, no duplicate logic, no noisy comments, `rustfmt`-friendly.
@@ -84,7 +85,7 @@ fn mime_from_path(path: &Path) -> &'static str { /* extension match */ }
 
 - Prefer `&str` / borrowed data on hot paths when safe
 - Explicit errors over silent `unwrap` in library code
-- Match existing module layout under `src/` (`http`, `yaml`, `config`, `router`, `template`, `static_files`, `view`, `app`, `cli`)
+- Match existing module layout under `src/` (`http`, `yaml`, `config`, `router`, `template`, `static_files`, `i18n`, `view`, `app`, `cli`)
 
 ## CLI & production package
 
@@ -103,7 +104,8 @@ build/<name>/
 ├── urls.yml
 ├── view.yml
 ├── template/
-└── public/
+├── public/
+└── locale/         # optional i18n catalogs
 ```
 
 ## What not to do

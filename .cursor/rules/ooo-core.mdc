@@ -13,7 +13,7 @@ Read and obey root `AGENTS.md` on every task.
 - Preserve scaffold:
 
 ```text
-config.yml / urls.yml / view.yml / template/ / public/{css,js,images}/ / src/main.rs
+config.yml / urls.yml / view.yml / locale/ (optional) / template/ / public/{css,js,images}/ / src/main.rs
 ```
 
 - Short clean std Rust — no fake stubs

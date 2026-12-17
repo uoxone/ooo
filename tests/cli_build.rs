@@ -66,6 +66,7 @@ fn create_and_build_package() {
     assert!(package.join("view.yml").is_file());
     assert!(package.join("template/home.html").is_file());
     assert!(package.join("public/css/style.css").is_file());
+    assert!(!package.join("locale").exists());
     assert!(package.join("README.txt").is_file());
 
     // Package directory name is the project name; executable shares that name.

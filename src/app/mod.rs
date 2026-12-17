@@ -1,8 +1,9 @@
-//! Application wiring: config + router + views + static files.
+//! Application wiring: config + router + views + static files + i18n.
 
 use crate::config::Config;
 use crate::http::error_page;
 use crate::http::{Method, Request, Response, Server};
+use crate::i18n::text_direction;
 use crate::router::Router;
 use crate::static_files::StaticServer;
 use crate::view::ViewRenderer;
@@ -20,7 +21,7 @@ impl App {
     pub fn load(root: impl AsRef<std::path::Path>) -> Result<Arc<App>, crate::config::Error> {
         let config = Config::load(root)?;
         let router = Arc::new(Router::from_configs(&config.routes));
-        let views = Arc::new(ViewRenderer::new(Arc::clone(&config)));
+        let views = Arc::new(ViewRenderer::new(Arc::clone(&config))?);
         let static_files = Arc::new(StaticServer::new(
             config.static_files.dir.clone(),
             config.static_files.url.clone(),
@@ -54,11 +55,16 @@ impl App {
             };
         }
 
-        match self.router.resolve(&req.path) {
+        let catalog = self.views.catalog();
+        let (path_locale, logical) = catalog.split_path(&req.path);
+        let locale = path_locale.unwrap_or_else(|| catalog.default_locale().to_string());
+
+        match self.router.resolve(logical) {
             Some(view_name) => {
-                let ctx = build_context(&req);
-                match self.views.render(view_name, &ctx) {
+                let ctx = build_context(&req, logical, &locale, catalog.locales().is_empty());
+                match self.views.render(view_name, &ctx, &locale) {
                     Ok(mut res) => {
+                        res = res.header("Content-Language", locale.clone());
                         if req.method == Method::Head {
                             clear_body(&mut res);
                         }
@@ -93,10 +99,24 @@ fn clear_body(res: &mut Response) {
         .push(("Content-Length".into(), len.to_string()));
 }
 
-fn build_context(req: &Request) -> HashMap<String, String> {
+fn build_context(
+    req: &Request,
+    logical_path: &str,
+    locale: &str,
+    no_catalog: bool,
+) -> HashMap<String, String> {
     let mut ctx = HashMap::new();
-    ctx.insert("path".into(), req.path.clone());
+    ctx.insert("path".into(), logical_path.to_string());
     ctx.insert("method".into(), req.method.to_string());
     ctx.insert("query".into(), req.query.clone());
+    ctx.insert("locale".into(), locale.to_string());
+    ctx.insert("lang".into(), locale.to_string());
+    ctx.insert("dir".into(), text_direction(locale).to_string());
+    let prefix = if no_catalog {
+        String::new()
+    } else {
+        format!("/{}", locale)
+    };
+    ctx.insert("locale_prefix".into(), prefix);
     ctx
 }

@@ -39,6 +39,7 @@
           <a href="view.html" data-id="view">Views</a>
           <a href="templates.html" data-id="templates" class="active">Templates</a>
           <a href="static.html" data-id="static">Static files</a>
+          <a href="i18n.html" data-id="i18n">Internationalization</a>
           <a href="errors.html" data-id="errors">Error pages</a>
         </div>
       </div>
@@ -79,6 +80,7 @@
         <li><code>{{ name }}</code> — HTML-escaped</li>
         <li><code>{{{ html }}}</code> — raw</li>
         <li><code>{% include "file.html" %}</code> — nested template</li>
+        <li><code>{% t "key" %}</code> — HTML-escaped translation (see <a href="i18n.html">i18n</a>)</li>
       </ul>
 
       <h2>Inheritance</h2>
@@ -99,7 +101,7 @@
         <li><code>{% endblock name %}</code> — optional matching name</li>
         <li>Nested extends: the deepest child wins per block</li>
       </ul>
-      <p>Built-in context: <code>path</code>, <code>method</code>, <code>query</code>.</p>
+      <p>Built-in context: <code>path</code>, <code>method</code>, <code>query</code>. With i18n: <code>locale</code> / <code>lang</code>, <code>dir</code>, <code>locale_prefix</code>.</p>
 
       <h2>Error pages</h2>
       <p>Built-in 404 / 403 / 500 pages match the docs theme. Override with <code>template/errors/{status}.html</code> — see <a href="errors.html">Error pages</a>.</p>

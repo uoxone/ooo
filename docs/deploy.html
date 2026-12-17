@@ -39,6 +39,7 @@
           <a href="view.html" data-id="view">Views</a>
           <a href="templates.html" data-id="templates">Templates</a>
           <a href="static.html" data-id="static">Static files</a>
+          <a href="i18n.html" data-id="i18n">Internationalization</a>
           <a href="errors.html" data-id="errors">Error pages</a>
         </div>
       </div>
@@ -96,6 +97,7 @@ ooo build /path/to/my_project</code></pre>
 ├── view.yml
 ├── template/
 ├── public/
+├── locale/      # when present
 └── README.txt</code></pre>
       <p>Details: <a href="build.html">Production build</a>.</p>
 
@@ -106,7 +108,7 @@ ooo build /path/to/my_project</code></pre>
       <pre><code>rsync -av --delete build/my_project/ user@server:/opt/my_project/</code></pre>
       <p>On the server, make sure the binary is executable:</p>
       <pre><code>chmod +x /opt/my_project/my_project</code></pre>
-      <p>Binary and YAML must stay together. The process reads <code>config.yml</code>, <code>urls.yml</code>, <code>view.yml</code>, <code>template/</code>, and <code>public/</code> from the current working directory.</p>
+      <p>Binary and YAML must stay together. The process reads <code>config.yml</code>, <code>urls.yml</code>, <code>view.yml</code>, <code>template/</code>, <code>public/</code>, and optional <code>locale/</code> from the current working directory.</p>
 
       <h2>4. Smoke-test by hand</h2>
       <pre><code>cd /opt/my_project

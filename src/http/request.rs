@@ -139,6 +139,45 @@ impl Request {
             .map(|s| s.as_str())
     }
 
+    /// First value for `name` in the query string (`a=1&b=2`).
+    pub fn query_param(&self, name: &str) -> Option<String> {
+        if self.query.is_empty() || name.is_empty() {
+            return None;
+        }
+        for pair in self.query.split('&') {
+            if pair.is_empty() {
+                continue;
+            }
+            let (k, v) = match pair.split_once('=') {
+                Some((k, v)) => (k, v),
+                None => (pair, ""),
+            };
+            if percent_decode_to_string(k).as_deref() == Some(name) {
+                return percent_decode_to_string(v);
+            }
+        }
+        None
+    }
+
+    /// Value of a cookie from the `Cookie` header.
+    pub fn cookie(&self, name: &str) -> Option<&str> {
+        let header = self.header("cookie")?;
+        for part in header.split(';') {
+            let part = part.trim();
+            if part.is_empty() {
+                continue;
+            }
+            let (k, v) = match part.split_once('=') {
+                Some((k, v)) => (k.trim(), v.trim()),
+                None => continue,
+            };
+            if k == name {
+                return Some(v);
+            }
+        }
+        None
+    }
+
     pub fn keep_alive(&self) -> bool {
         match self.header("connection") {
             Some(v) if v.eq_ignore_ascii_case("close") => false,
@@ -327,6 +366,40 @@ fn trim_ascii(s: &[u8]) -> &[u8] {
         end -= 1;
     }
     &s[start..end]
+}
+
+fn percent_decode_to_string(s: &str) -> Option<String> {
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < bytes.len() => {
+                let h = from_hex(bytes[i + 1])?;
+                let l = from_hex(bytes[i + 2])?;
+                out.push((h << 4) | l);
+                i += 3;
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+fn from_hex(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
 }
 
 fn read_body<R: BufRead>(

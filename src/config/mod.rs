@@ -1,5 +1,6 @@
 //! Configuration loading from `config.yml`, `urls.yml`, and `view.yml`.
 
+use crate::i18n::{self, I18nConfig};
 use crate::yaml::{self, Value};
 use std::collections::HashMap;
 use std::fs;
@@ -40,6 +41,7 @@ pub struct Config {
     pub server: ServerConfig,
     pub static_files: StaticConfig,
     pub template: TemplateConfig,
+    pub i18n: I18nConfig,
     pub routes: Vec<RouteConfig>,
     pub views: HashMap<String, ViewConfig>,
 }
@@ -88,6 +90,7 @@ impl Config {
         let server = parse_server(&config_val)?;
         let static_files = parse_static(&config_val, &root)?;
         let template = parse_template(&config_val, &root)?;
+        let i18n = parse_i18n(&config_val, &root)?;
         let routes = parse_routes(&urls_val)?;
         let views = parse_views(&view_val)?;
 
@@ -96,6 +99,7 @@ impl Config {
             server,
             static_files,
             template,
+            i18n,
             routes,
             views,
         }))
@@ -166,6 +170,29 @@ fn parse_template(root: &Value, project_root: &Path) -> Result<TemplateConfig, E
     let dir_name = section.get_str("dir").unwrap_or("template");
     Ok(TemplateConfig {
         dir: project_root.join(dir_name),
+    })
+}
+
+fn parse_i18n(root: &Value, project_root: &Path) -> Result<I18nConfig, Error> {
+    let (dir_name, default) = match root.get("i18n") {
+        None => ("locale", "en".to_string()),
+        Some(section) => {
+            let default = section
+                .get_str("default")
+                .unwrap_or("en")
+                .to_string();
+            if !i18n::is_safe_locale(&default) {
+                return Err(Error {
+                    message: format!("invalid i18n.default locale: {}", default),
+                });
+            }
+            let dir_name = section.get_str("dir").unwrap_or("locale");
+            (dir_name, default)
+        }
+    };
+    Ok(I18nConfig {
+        dir: project_root.join(dir_name),
+        default,
     })
 }
 

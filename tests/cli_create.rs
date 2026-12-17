@@ -20,10 +20,15 @@ fn create_full_scaffold() {
     assert!(base.join("view.yml").is_file());
     assert!(base.join("template/home.html").is_file());
     assert!(base.join("public/css/style.css").is_file());
+    assert!(!base.join("locale").exists());
 
     let cfg = Config::load(&base).unwrap();
     assert_eq!(cfg.server.port, 8000);
     assert_eq!(cfg.routes[0].view, "home");
+    let home = fs::read_to_string(base.join("template/home.html")).unwrap();
+    assert!(home.contains("Welcome to OOO"));
+    assert!(!home.contains("lang="));
+    assert!(!home.contains("{% t"));
 
     let _ = fs::remove_dir_all(&base);
 }

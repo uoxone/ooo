@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use ooo::config::{RouteConfig, ServerConfig, StaticConfig, TemplateConfig, ViewConfig};
+use ooo::i18n::I18nConfig;
 use ooo::view::ViewRenderer;
 use ooo::Config;
 
@@ -43,6 +44,10 @@ fn project() -> (PathBuf, Arc<Config>) {
         template: TemplateConfig {
             dir: root.join("template"),
         },
+        i18n: I18nConfig {
+            dir: root.join("locale"),
+            default: "en".into(),
+        },
         routes: vec![RouteConfig {
             path: "/".into(),
             view: "home".into(),
@@ -55,10 +60,10 @@ fn project() -> (PathBuf, Arc<Config>) {
 #[test]
 fn render_view_with_context() {
     let (root, cfg) = project();
-    let views = ViewRenderer::new(cfg);
+    let views = ViewRenderer::new(cfg).unwrap();
     let mut ctx = HashMap::new();
     ctx.insert("title".into(), "OOO".into());
-    let res = views.render("home", &ctx).unwrap();
+    let res = views.render("home", &ctx, "en").unwrap();
     assert_eq!(res.status, 200);
     assert_eq!(String::from_utf8_lossy(&res.body), "<h1>Welcome OOO</h1>");
     let _ = fs::remove_dir_all(&root);
@@ -67,7 +72,7 @@ fn render_view_with_context() {
 #[test]
 fn unknown_view_500() {
     let (root, cfg) = project();
-    let views = ViewRenderer::new(cfg);
+    let views = ViewRenderer::new(cfg).unwrap();
     let err = views.render_default("missing").unwrap_err();
     assert_eq!(err.status, 500);
     let _ = fs::remove_dir_all(&root);

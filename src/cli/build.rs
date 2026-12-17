@@ -9,6 +9,7 @@
 //!   view.yml
 //!   template/
 //!   public/
+//!   locale/          # optional i18n catalogs
 //! ```
 //!
 //! Deploy by copying `build/<project_name>/` to the server and running:
@@ -51,6 +52,10 @@ pub fn build_project(root: &Path) -> Result<PathBuf, Error> {
     copy_file(&root.join("view.yml"), &package_dir.join("view.yml"))?;
     copy_dir(&root.join("template"), &package_dir.join("template"))?;
     copy_dir(&root.join("public"), &package_dir.join("public"))?;
+    let locale_src = root.join("locale");
+    if locale_src.is_dir() {
+        copy_dir(&locale_src, &package_dir.join("locale"))?;
+    }
 
     let binary_src = resolve_runtime_binary()?;
     let binary_dst = package_dir.join(&name);
@@ -68,7 +73,8 @@ pub fn build_project(root: &Path) -> Result<PathBuf, Error> {
            urls.yml     routes\n\
            view.yml     view → template map\n\
            template/    HTML templates\n\
-           public/      static assets\n"
+           public/      static assets\n\
+           locale/      i18n catalogs (if present)\n"
     );
     fs::write(package_dir.join("README.txt"), readme).map_err(|e| Error {
         message: format!("cannot write README.txt: {}", e),
