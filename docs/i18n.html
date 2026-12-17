@@ -61,7 +61,8 @@
       </div>
 
       <div class="hint">
-        Press <kbd>Ctrl</kbd> <kbd>K</kbd> — search titles &amp; tags.
+        Press <kbd>Ctrl</kbd> <kbd>K</kbd> — search titles &amp; tags.<br>
+        Questions? <a href="https://t.me/ooo_framework" target="_blank" rel="noopener">Chat in the Telegram group</a>.
       </div>
     </aside>
 
@@ -96,11 +97,12 @@ nav:
       </ul>
 
       <h2>URL prefixes</h2>
-      <pre><code>/           → default locale (i18n.default)
+      <pre><code>/           → default locale (or redirect if a lang cookie is set)
 /en         → home in English
 /fa         → home in Persian
 /fa/about   → route /about in Persian</code></pre>
       <p>The first path segment is stripped only when it matches a loaded locale file. Register routes without the prefix in <code>urls.yml</code>.</p>
+      <p>Visiting <code>/fa</code> sets a <code>lang</code> cookie (1 year). Later, bare <code>/</code> or <code>/about</code> redirects to <code>/fa</code> or <code>/fa/about</code> so the preference sticks. Switching to <code>/en</code> updates the cookie.</p>
 
       <h2>Templates</h2>
       <pre><code>&lt;html lang="{{ locale }}" dir="{{ dir }}"&gt;

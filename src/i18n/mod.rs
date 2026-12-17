@@ -4,6 +4,7 @@
 //! dots (`nav.home`). Messages may interpolate `{name}` from the template context.
 //!
 //! URL locale uses a path prefix (Google-recommended): `/fa`, `/en/about`.
+//! A `lang` cookie remembers the last prefix so bare `/` can redirect back.
 
 use crate::yaml::{self, Value};
 use std::collections::HashMap;

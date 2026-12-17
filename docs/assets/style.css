@@ -334,6 +334,16 @@ a {
   font-size: 0.68rem;
 }
 
+.side .hint a {
+  color: #ddd;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.side .hint a:hover {
+  color: #fff;
+}
+
 /* —— Main —— */
 .main {
   min-width: 0;

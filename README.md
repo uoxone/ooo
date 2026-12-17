@@ -6,6 +6,8 @@
 
 **Docs:** [uoxone.github.io/ooo](https://uoxone.github.io/ooo/)
 
+**Chat:** [t.me/ooo_framework](https://t.me/ooo_framework) — questions? come talk in the group
+
 </div>
 
 ---

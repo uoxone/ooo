@@ -164,6 +164,9 @@ fn app_path_prefix_locale() {
         .headers
         .iter()
         .any(|(k, v)| k.eq_ignore_ascii_case("Content-Language") && v == "fa"));
+    assert!(fa.headers.iter().any(|(k, v)| {
+        k.eq_ignore_ascii_case("Set-Cookie") && v.starts_with("lang=fa;")
+    }));
 
     let en_about = app.handle(Request {
         method: Method::Get,
@@ -188,6 +191,44 @@ fn app_path_prefix_locale() {
     });
     assert_eq!(bare.status, 200);
     assert!(String::from_utf8_lossy(&bare.body).contains("Welcome"));
+
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn app_cookie_redirects_bare_path_to_saved_locale() {
+    let root = demo_i18n_project();
+    let app = App::load(&root).unwrap();
+
+    let mut headers = HashMap::new();
+    headers.insert("cookie".into(), "lang=fa".into());
+    let redir = app.handle(Request {
+        method: Method::Get,
+        path: "/".into(),
+        query: String::new(),
+        version: "HTTP/1.1".into(),
+        headers: headers.clone(),
+        body: Vec::new(),
+    });
+    assert_eq!(redir.status, 302);
+    assert!(redir
+        .headers
+        .iter()
+        .any(|(k, v)| k.eq_ignore_ascii_case("Location") && v == "/fa"));
+
+    let about = app.handle(Request {
+        method: Method::Get,
+        path: "/about".into(),
+        query: String::new(),
+        version: "HTTP/1.1".into(),
+        headers,
+        body: Vec::new(),
+    });
+    assert_eq!(about.status, 302);
+    assert!(about
+        .headers
+        .iter()
+        .any(|(k, v)| k.eq_ignore_ascii_case("Location") && v == "/fa/about"));
 
     let _ = fs::remove_dir_all(&root);
 }

@@ -10,6 +10,8 @@ use crate::view::ViewRenderer;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+const LANG_COOKIE_MAX_AGE: &str = "31536000"; // 1 year
+
 pub struct App {
     pub config: Arc<Config>,
     pub router: Arc<Router>,
@@ -57,6 +59,14 @@ impl App {
 
         let catalog = self.views.catalog();
         let (path_locale, logical) = catalog.split_path(&req.path);
+
+        // Remembered preference: bare `/` → `/fa` when cookie says fa.
+        if path_locale.is_none() && !catalog.locales().is_empty() {
+            if let Some(saved) = req.cookie("lang").and_then(|c| catalog.try_locale(c)) {
+                return redirect(&locale_url(&saved, logical));
+            }
+        }
+
         let locale = path_locale.unwrap_or_else(|| catalog.default_locale().to_string());
 
         match self.router.resolve(logical) {
@@ -65,6 +75,15 @@ impl App {
                 match self.views.render(view_name, &ctx, &locale) {
                     Ok(mut res) => {
                         res = res.header("Content-Language", locale.clone());
+                        if !catalog.locales().is_empty() {
+                            res = res.header(
+                                "Set-Cookie",
+                                format!(
+                                    "lang={}; Path=/; SameSite=Lax; Max-Age={}",
+                                    locale, LANG_COOKIE_MAX_AGE
+                                ),
+                            );
+                        }
                         if req.method == Method::Head {
                             clear_body(&mut res);
                         }
@@ -88,6 +107,20 @@ impl App {
         println!("OOO listening on http://{}", self.listen_addr());
         server.serve()
     }
+}
+
+fn locale_url(locale: &str, logical: &str) -> String {
+    if logical == "/" {
+        format!("/{}", locale)
+    } else {
+        format!("/{}{}", locale, logical)
+    }
+}
+
+fn redirect(to: &str) -> Response {
+    Response::new(302)
+        .header("Location", to)
+        .header("Content-Length", "0")
 }
 
 fn clear_body(res: &mut Response) {

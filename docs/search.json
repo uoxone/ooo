@@ -10,7 +10,7 @@
         "rust",
         "framework"
       ],
-      "summary": "OOO is a full-stack web framework in pure Rust with zero external crates.",
+      "summary": "OOO is a full-stack web framework in pure Rust with zero external crates. Chat: t.me/ooo_framework.",
       "section": "Start"
     },
     {
@@ -132,7 +132,7 @@
         "rtl",
         "lang"
       ],
-      "summary": "Optional YAML locales, {% t %} tag, /en /fa path prefixes, RTL dir.",
+      "summary": "Optional YAML locales, {% t %} tag, /en /fa path prefixes, lang cookie redirect, RTL dir.",
       "section": "Guide"
     },
     {
